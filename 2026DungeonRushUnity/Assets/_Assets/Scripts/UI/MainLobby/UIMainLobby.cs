@@ -985,6 +985,42 @@ public class UIMainLobby : BaseUI
         }
     }
 
+    // Tấm phủ đáy rip gốc cao CỐ ĐỊNH theo bố cục có nút Chat: DungeonUI 830 = đúng mép dưới hàng AUTO/pet
+    // (VerticalBottomLayout 168 + Chat 62 + BottomUI 600). Nút Chat ẩn khi chưa lv6 → hàng AUTO tụt 62 → tấm phủ
+    // che nửa hàng (lỗi máy thật acc mới). Mỗi frame khi tấm phủ bật: kéo mép trên theo mép dưới hàng AUTO thật.
+    private const float BLOCKER_DESIGN_GAMEPLAY_BOTTOM = 830.18f;
+    private RectTransform rectGameplayButtons;   // VerticalBottomLayout/GameplayButtons (hàng AUTO + pet)
+    private float dungeonUIDesignHeight = -1f;
+    private float eventBlockerDesignHeight = -1f;
+    private static readonly Vector3[] blockerCorners = new Vector3[4];
+
+    private void LateUpdate()
+    {
+        FitBlockerToGameplayButtons(objDungeonUI, ref dungeonUIDesignHeight);
+        FitBlockerToGameplayButtons(objEventBlockerUI, ref eventBlockerDesignHeight);
+    }
+
+    private void FitBlockerToGameplayButtons(GameObject obj, ref float designHeight)
+    {
+        if (obj == null || !obj.activeInHierarchy || rectBottomLayout == null)
+            return;
+        if (rectGameplayButtons == null)
+            rectGameplayButtons = rectBottomLayout.Find("GameplayButtons") as RectTransform;
+        if (rectGameplayButtons == null)
+            return;
+
+        RectTransform rect = (RectTransform)obj.transform;
+        if (designHeight < 0f)
+            designHeight = rect.sizeDelta.y;   // chiều cao gốc trong prefab, đọc 1 lần trước khi sửa
+
+        RectTransform parent = (RectTransform)rect.parent;
+        rectGameplayButtons.GetWorldCorners(blockerCorners);
+        float gameplayBottom = parent.InverseTransformPoint(blockerCorners[0]).y - parent.rect.yMin;
+        float height = designHeight + gameplayBottom - BLOCKER_DESIGN_GAMEPLAY_BOTTOM;
+        if (Mathf.Abs(rect.sizeDelta.y - height) > 0.5f)
+            rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
+    }
+
     private void OnClickExitDungeon()
     {
         DungeonMode dungeon = GameController.Instance.mode as DungeonMode;

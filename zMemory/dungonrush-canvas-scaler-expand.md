@@ -20,6 +20,8 @@ metadata:
 (lỗi user thấy trên A06 bản cũ), console không lỗi. Chụp mode: KHÔNG đặt Time.timeScale=0 (đứng fade chuyển cảnh), chờ
 `gc.mode.type` đúng rồi mới chụp; ẩn popup thưởng offline trước.
 
+2026-11-13: A06 máy thật VẪN bị tấm "Dungeon in progress" che nửa hàng AUTO — nguyên nhân KHÁC tỉ lệ: acc mới chưa lv6 → nút Chat (62) trong VerticalBottomLayout ẩn → hàng AUTO tụt 62, còn DungeonUI/EventBlockerUI cao cố định (830/965). Sửa: UIMainLobby.LateUpdate kéo mép trên tấm phủ theo mép dưới GameplayButtons thật. Test Editor phải thử cả acc < lv6.
+
 **Why:** Expand giữ canvas ≥ 1080x2160 → màn dài giữ rộng 1080, màn thấp giữ cao 2160, không bao giờ cắt nội dung.
 **How to apply:** prefab/builder UI mới có CanvasScaler thì đặt Expand. Kiểm tỉ lệ: Game view đã thêm cỡ T720x1600, T1080x2400,
 T1170x2532, T1536x2048, T1080x1920 (nhóm Android, index 24–28); chụp hàng loạt bằng EditorApplication.update + ScreenCapture.
