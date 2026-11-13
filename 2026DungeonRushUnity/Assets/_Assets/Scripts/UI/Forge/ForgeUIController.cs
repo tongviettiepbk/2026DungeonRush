@@ -205,7 +205,7 @@ public class ForgeUIController : MonoBehaviour
     private void OnClickAuto()
     {
         AudioManager.Instance.PlayButtonClick();   // AutoForgeButton.OnPointerUp gốc
-        if (GameData.userData.player.playerLevel < ForgeService.AUTO_USABLE_LEVEL)
+        if (FeatureUnlock.IsLevelReached(ForgeService.AUTO_USABLE_LEVEL) == false)
         {
             UIManager.Instance.ShowToastMessage("Mở ở level " + ForgeService.AUTO_USABLE_LEVEL, isLocalize: false);
             return;
@@ -284,7 +284,7 @@ public class ForgeUIController : MonoBehaviour
     public void RefreshAutoVisual()
     {
         if (objAutoButton != null)
-            objAutoButton.SetActive(GameData.userData != null && GameData.userData.player.playerLevel >= ForgeService.AUTO_VISIBLE_LEVEL);
+            objAutoButton.SetActive(GameData.userData != null && FeatureUnlock.IsLevelReached(ForgeService.AUTO_VISIBLE_LEVEL));
         if (objAutoRunning != null)
             objAutoRunning.SetActive(isAuto);
         if (objAutoIdle != null)
@@ -302,7 +302,7 @@ public class ForgeUIController : MonoBehaviour
             return;
         if (sprAutoNormal == null)
             sprAutoNormal = imgAutoTop.sprite;
-        bool isLocked = GameData.userData.player.playerLevel < ForgeService.AUTO_USABLE_LEVEL;
+        bool isLocked = FeatureUnlock.IsLevelReached(ForgeService.AUTO_USABLE_LEVEL) == false;
         imgAutoTop.sprite = isLocked ? sprAutoLocked : sprAutoNormal;
     }
 
@@ -321,7 +321,7 @@ public class ForgeUIController : MonoBehaviour
         {
             bool wantStart = TutorialService.IsCompleted(FtueStep.Loot) && TutorialService.IsCompleted(FtueStep.StartAutoForge) == false;
             bool wantHammer = TutorialService.IsCompleted(FtueStep.UpgradeMastery) && TutorialService.IsCompleted(FtueStep.SelectHammerCount) == false;
-            bool usable = GameData.userData.player.playerLevel >= ForgeService.AUTO_USABLE_LEVEL;
+            bool usable = FeatureUnlock.IsLevelReached(ForgeService.AUTO_USABLE_LEVEL);
             autoForgeTutorial.SetVisible((wantStart || wantHammer) && usable && autoForgeTutorial.gameObject.activeInHierarchy);
         }
     }

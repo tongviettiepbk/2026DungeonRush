@@ -45,7 +45,7 @@ public class ClanController : Singleton<ClanController>
 
     public static bool IsUnlocked()
     {
-        return GameData.userData.player.playerLevel >= StaticClanData.UNLOCK_PLAYER_LEVEL;
+        return FeatureUnlock.IsLevelReached(StaticClanData.UNLOCK_PLAYER_LEVEL);
     }
 
     // ===== createClan (fps) =====

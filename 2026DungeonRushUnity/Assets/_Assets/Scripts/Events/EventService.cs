@@ -44,7 +44,7 @@ public static class EventService
     public static bool IsUnlocked(EventModeType type)
     {
         EventConfig data = Static.GetData(type);
-        return data != null && GameData.userData.player.playerLevel >= data.unlockPlayerLevel;
+        return data != null && FeatureUnlock.IsLevelReached(data.unlockPlayerLevel);
     }
 
     public static EventTickets GetTickets(EventModeType type)

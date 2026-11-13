@@ -37,7 +37,7 @@ public static class ForgeService
     public static int GetMaxHammerCount()
     {
         int count;
-        if (PlayerLevel >= MASTERY_UNLOCK_PLAYER_LEVEL && MasteryService.IsEnabled)
+        if (FeatureUnlock.IsLevelReached(MASTERY_UNLOCK_PLAYER_LEVEL) && MasteryService.IsEnabled)
         {
             count = Mathf.RoundToInt(MasteryService.GetCurrentValue(MasteryUpgradeType.AutoLootHammerCount));
         }
@@ -58,7 +58,7 @@ public static class ForgeService
 
     public static bool IsSubStatFilterUnlocked()
     {
-        return PlayerLevel >= SUBSTAT_FILTER_UNLOCK_LEVEL;
+        return FeatureUnlock.IsLevelReached(SUBSTAT_FILTER_UNLOCK_LEVEL);
     }
 
     // heo gốc: auto có BỎ (bán) món này không.

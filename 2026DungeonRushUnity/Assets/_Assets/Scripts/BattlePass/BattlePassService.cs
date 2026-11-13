@@ -97,7 +97,7 @@ public static class BattlePassService
 
     public static bool IsUnlocked()
     {
-        return GameData.userData.player.playerLevel >= UNLOCK_PLAYER_LEVEL;
+        return FeatureUnlock.IsLevelReached(UNLOCK_PLAYER_LEVEL);
     }
 
     public static bool IsPremiumBought() => User.isPremiumBattlePassBought;

@@ -15,7 +15,7 @@ public static class CapeService
     public static bool IsUnlocked()
     {
         // UserController.dtc gốc: mua gói rương ở Store thì mở sớm (IsCapeFeatureEarlyUnlocked).
-        return GameData.userData.shop.isCapeFeatureEarlyUnlocked || GameData.userData.player.playerLevel >= UNLOCK_PLAYER_LEVEL;
+        return GameData.userData.shop.isCapeFeatureEarlyUnlocked || FeatureUnlock.IsLevelReached(UNLOCK_PLAYER_LEVEL);
     }
 
     public static int GetCloak()

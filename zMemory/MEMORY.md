@@ -128,3 +128,4 @@
 - [Recompile lúc Play xoá tên](dungonrush-editor-recompile-wipes-profile.md) — Editor recompile giữa Play reset GameData → CloudSave ghi profile rỗng; chặn bằng UserData.IsLoaded 2026-11-12
 - [Camera căn map theo tỉ lệ màn](dungonrush-map-camera-fit.md) — MapCameraFitter: map giữa TopBarUI và hàng AUTO, lề 120 canvas; Boss Rush giữ camera gốc; test 16:9/1:2/22:10 OK 2026-11-12
 - [CanvasScaler Expand mọi tỉ lệ](dungonrush-canvas-scaler-expand.md) — 2026-11-12 UIMainGame2 + 49 popup + 12 builder đổi sang Expand (hết tràn ngang màn 20:9, hết cắt popup 16:9/iPad); test 5 tỉ lệ OK
+- [Cheat mở khoá + chọn màn](dungonrush-dev-cheat-unlock-level.md) — khoá level gom về FeatureUnlock.IsLevelReached; DevCheatPanel: công tắc mở hết + chọn màn/độ khó dungeon (2026-11-13)

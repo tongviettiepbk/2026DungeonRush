@@ -8,6 +8,11 @@ public class DevCheatPanel : MonoBehaviour
 {
     public bool showPanel;
 
+    private int pickLevel;                          // level campaign liên tục đang chọn (1 = Normal 1-1)
+    private DungeonType pickDungeon = DungeonType.DragonBoss;
+    private int pickDungeonLevel;                   // độ khó dungeon đang chọn (1 = 1-1)
+    private GUIStyle richLabel;
+
 #if UNITY_EDITOR || DEV_BUILD
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Create()
@@ -30,13 +35,17 @@ public class DevCheatPanel : MonoBehaviour
         float height = Screen.height / scale;
 
         if (GUI.Button(new Rect(112, height - 34, 60, 30), showPanel ? "X" : "Cheat"))
+        {
             showPanel = !showPanel;
+            if (showPanel)
+                ResetPicks();
+        }
 
         if (showPanel == false)
             return;
 
         UIMainLobby lobby = FindAnyObjectByType<UIMainLobby>();
-        GUILayout.BeginArea(new Rect(4, 60, 532, 200), GUI.skin.box);
+        GUILayout.BeginArea(new Rect(4, 60, 532, 190), GUI.skin.box);
 
         if (lobby == null)
         {
@@ -65,7 +74,97 @@ public class DevCheatPanel : MonoBehaviour
         GUI.enabled = true;
         GUILayout.EndHorizontal();
 
+        // Mở khoá hết: chỉ bỏ qua điều kiện level (FeatureUnlock), không đụng playerLevel / save.
+        bool unlockAll = GUILayout.Toggle(FeatureUnlock.CheatUnlockAll, " Mở khoá hết tính năng (bỏ qua khoá level)");
+        if (unlockAll != FeatureUnlock.CheatUnlockAll)
+        {
+            FeatureUnlock.CheatUnlockAll = unlockAll;
+            if (lobby != null)
+                lobby.Refresh();
+        }
+
+        DrawCampaignPicker();
+        DrawDungeonPicker();
+
         GUILayout.EndArea();
+    }
+
+    // Chọn màn campaign theo level liên tục: ±1 màn, ±10 = 1 chương, ±100 = 1 Tier.
+    private void DrawCampaignPicker()
+    {
+        if (richLabel == null)
+            richLabel = new GUIStyle(GUI.skin.label) { richText = true, alignment = TextAnchor.MiddleCenter };
+
+        GUILayout.BeginHorizontal();
+        if (GUILayout.Button("-100")) pickLevel -= 100;
+        if (GUILayout.Button("-10")) pickLevel -= 10;
+        if (GUILayout.Button("-1")) pickLevel -= 1;
+        pickLevel = Mathf.Max(1, pickLevel);
+        GUILayout.Label(StaticCampaignData.GetLevelText(pickLevel) + " (lv " + pickLevel + ")", richLabel, GUILayout.Width(150));
+        if (GUILayout.Button("+1")) pickLevel += 1;
+        if (GUILayout.Button("+10")) pickLevel += 10;
+        if (GUILayout.Button("+100")) pickLevel += 100;
+        GUILayout.EndHorizontal();
+
+        if (GUILayout.Button("Vào màn " + StaticCampaignData.GetLevelText(pickLevel) + " (stage " + ToStageId(pickLevel) + ")"))
+            EnterCampaign(pickLevel);
+    }
+
+    // Chọn dungeon + độ khó (DungeonProgress.level): ±1 màn, ±10 = 1 bậc độ khó.
+    private void DrawDungeonPicker()
+    {
+        GUILayout.BeginHorizontal();
+        DungeonConfig data = GameData.staticData.dungeons.GetData(pickDungeon);
+        if (GUILayout.Button(data != null ? data.LocalizedName : pickDungeon.ToString(), GUILayout.Width(130)))
+            pickDungeon = (DungeonType)(((int)pickDungeon + 1) % System.Enum.GetValues(typeof(DungeonType)).Length);
+        if (GUILayout.Button("-10")) pickDungeonLevel -= 10;
+        if (GUILayout.Button("-1")) pickDungeonLevel -= 1;
+        pickDungeonLevel = Mathf.Max(1, pickDungeonLevel);
+        GUILayout.Label(StaticDungeonData.GetDifficultyText(pickDungeonLevel) + " (lv " + pickDungeonLevel + ")", richLabel, GUILayout.Width(100));
+        if (GUILayout.Button("+1")) pickDungeonLevel += 1;
+        if (GUILayout.Button("+10")) pickDungeonLevel += 10;
+        if (GUILayout.Button("Vào")) EnterDungeon(pickDungeon, pickDungeonLevel);
+        GUILayout.EndHorizontal();
+    }
+
+    // Mở bảng: chọn sẵn màn / độ khó đang chơi.
+    private void ResetPicks()
+    {
+        pickLevel = GameData.staticData.campaign.GetLevel(GameData.userData.campaign.stageIdCurrent);
+        pickDungeonLevel = DungeonService.GetProgress(pickDungeon).level;
+    }
+
+    // Level liên tục → stageId (ngược StaticCampaignData.GetLevel): 1 → 101, 10 → 110, 11 → 201.
+    private static int ToStageId(int level)
+    {
+        int index = level - 1;
+        int chapter = index / StaticCampaignData.STAGES_PER_CHAPTER + 1;
+        return chapter * 100 + index % StaticCampaignData.STAGES_PER_CHAPTER + 1;
+    }
+
+    // Đặt màn hiện tại = màn chọn (passedStageId giữ nguyên) rồi dựng lại campaign.
+    private void EnterCampaign(int level)
+    {
+        UserCampaignData campaign = GameData.userData.campaign;
+        campaign.stageIdCurrent = ToStageId(level);
+        campaign.isDataChanged = true;
+        GameData.Save(true);
+        GameController.Instance.ChangeMode(ModeType.DefaultLevel);
+        DebugCustom.Log("[Cheat] Vào màn " + campaign.stageIdCurrent + " (level " + level + ")");
+    }
+
+    // Đặt độ khó dungeon rồi vào thẳng (không cần key; thắng vẫn tiêu key nếu còn, như trận thường).
+    private void EnterDungeon(DungeonType type, int level)
+    {
+        DungeonConfig data = GameData.staticData.dungeons.GetData(type);
+        if (data == null)
+            return;
+
+        DungeonService.GetProgress(type).level = level;
+        GameData.userData.dungeons.isDataChanged = true;
+        GameData.Save(true);
+        GameController.Instance.ChangeMode(data.modeType);
+        DebugCustom.Log("[Cheat] Vào dungeon " + type + " level " + level);
     }
 
     private static void Run(System.Action cheat)

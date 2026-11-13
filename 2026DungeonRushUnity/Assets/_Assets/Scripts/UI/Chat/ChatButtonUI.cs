@@ -26,7 +26,7 @@ public class ChatButtonUI : MonoBehaviour
     // jxm gốc: hiện khi đủ level; hiện thì bắt đầu nghe kênh Thế giới để có tin xem trước.
     public void Refresh()
     {
-        bool visible = GameData.userData.player.playerLevel >= ChatController.UNLOCK_PLAYER_LEVEL;
+        bool visible = FeatureUnlock.IsLevelReached(ChatController.UNLOCK_PLAYER_LEVEL);
         gameObject.SetActive(visible);
         if (visible == isVisible)
         {

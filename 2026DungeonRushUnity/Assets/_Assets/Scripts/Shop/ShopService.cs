@@ -441,7 +441,7 @@ public static class ShopService
     // GameplayUI.kiy gốc: nút chào gói rương ở lobby hiện khi ChestStoreEnabled (gốc bật) và đã mở tab Companion (level 5).
     public static bool IsChestOfferUnlocked()
     {
-        return ChestConfig != null && GameData.userData.player.playerLevel >= CompanionSummonConfig.COMPANION_UNLOCK_PLAYER_LEVEL;
+        return ChestConfig != null && FeatureUnlock.IsLevelReached(CompanionSummonConfig.COMPANION_UNLOCK_PLAYER_LEVEL);
     }
 
     // kiz gốc: gói Legendary luôn chào.

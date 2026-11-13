@@ -52,7 +52,7 @@ public static class DungeonService
             return true;
 #endif
         DungeonConfig data = Static.GetData(type);
-        return data != null && GameData.userData.player.playerLevel >= data.unlockPlayerLevel;
+        return data != null && FeatureUnlock.IsLevelReached(data.unlockPlayerLevel);
     }
 
     public static DungeonProgress GetProgress(DungeonType type)

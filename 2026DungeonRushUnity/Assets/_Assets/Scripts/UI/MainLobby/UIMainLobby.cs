@@ -256,14 +256,13 @@ public class UIMainLobby : BaseUI
     // TabBarUI.kuy gốc: đổi level → khoá/mở từng tab; tab đang mở mà bị khoá thì đóng.
     private void RefreshTabLocks()
     {
-        int level = GameData.userData.player.playerLevel;
         for (int i = 0; i < listElementMenu.Count; i++)
         {
             ElementTabMenuUILobby element = listElementMenu[i];
             if (element == null)
                 continue;
 
-            bool locked = level < GetTabUnlockLevel((TypeMenuLobby)i);
+            bool locked = FeatureUnlock.IsLevelReached(GetTabUnlockLevel((TypeMenuLobby)i)) == false;
             element.SetLocked(locked);
             if (locked && element.isOpen)
                 CloseAllTabs();
@@ -524,7 +523,7 @@ public class UIMainLobby : BaseUI
     // Gọi khi vào lobby và khi CompanionUI đổi equip.
     public void RefreshPets()
     {
-        bool isUnlocked = GameData.userData.player.playerLevel >= CompanionSummonConfig.COMPANION_UNLOCK_PLAYER_LEVEL;
+        bool isUnlocked = FeatureUnlock.IsLevelReached(CompanionSummonConfig.COMPANION_UNLOCK_PLAYER_LEVEL);
         List<string> equipped = GameData.userData.companions.GetEquipped();
         for (int i = 0; i < listElementPet.Count; i++)
         {
@@ -684,7 +683,7 @@ public class UIMainLobby : BaseUI
 
     private static bool IsMiningOfferAvailable()
     {
-        return GameData.userData.player.playerLevel >= WingService.UNLOCK_PLAYER_LEVEL && MiningService.GetNextOffer() != null;
+        return FeatureUnlock.IsLevelReached(WingService.UNLOCK_PLAYER_LEVEL) && MiningService.GetNextOffer() != null;
     }
 
     // kix gốc.

@@ -48,7 +48,7 @@ public class BoostButtonView : MonoBehaviour
     // Gọi khi playerLevel đổi (UIMainLobby.Refresh / RefreshExp).
     public void Refresh()
     {
-        bool isVisible = GameData.userData.player.playerLevel >= StaticShopData.AD_BOOST_VISIBLE_LEVEL;
+        bool isVisible = FeatureUnlock.IsLevelReached(StaticShopData.AD_BOOST_VISIBLE_LEVEL);
         if (gameObject.activeSelf != isVisible)
             gameObject.SetActive(isVisible);
     }

@@ -13,7 +13,7 @@ public static class WingService
 
     public static bool IsUnlocked()
     {
-        return GameData.userData.player.playerLevel >= UNLOCK_PLAYER_LEVEL;
+        return FeatureUnlock.IsLevelReached(UNLOCK_PLAYER_LEVEL);
     }
 
     // ----- Quặng -----

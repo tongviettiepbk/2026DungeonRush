@@ -15,7 +15,7 @@ public static class EnchantmentService
     {
         DungeonConfig cultist = GameData.staticData.dungeons.GetData(DungeonType.Cultist);
         int unlockLevel = cultist != null ? cultist.unlockPlayerLevel : 0;
-        return GameData.userData.player.playerLevel >= unlockLevel;
+        return FeatureUnlock.IsLevelReached(unlockLevel);
     }
 
     // ----- Summon -----
