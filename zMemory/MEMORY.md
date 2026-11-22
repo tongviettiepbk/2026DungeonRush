@@ -114,7 +114,7 @@
 - [Reskin DragonEnemy → cáo cầu lửa](dungonrush-reskin-dragon-enemy.md) — dùng chung art Red Dragon; đã commit
 - [Commit thẳng main](git-commit-direct-main.md) — không tách nhánh rồi merge; vẫn chỉ commit khi user bảo, không tự push
 - [PvP mùa + nhóm league](dungonrush-pvp-update-requests.md) — đã code + test Play emulator 2026-11-04, đã commit, đã deploy; cúp +1..+5 theo cúp đối thủ, thua không mất, 5 vé không ads, thưởng mùa ×1.2; GD ở GDD/PVP_DESIGN.md
-- [SDK kiếm tiền](dungonrush-monetization-sdk.md) — IAP/MAX/AppsFlyer/Crashlytics theo RaceManager, đã commit; thiếu keystore, chưa máy thật; mã tnt.*; không Remote Config
+- [SDK kiếm tiền](dungonrush-monetization-sdk.md) — IAP/MAX/AppsFlyer/Crashlytics theo RaceManager, đã commit; 31 gói IAP đã tạo trên Play 2026-11-14 (API mới, tools/iap); verifypurchase dùng SA chung appsflyer-iap + Firebase link Play 2026-11-22; thiếu keystore, chưa máy thật; mã tnt.*; không Remote Config
 - [Firebase Analytics theo Racing](dungonrush-analytics.md) — 2026-11-05 Scripts/Analytics + 46 event, test Play batch đạt, chưa máy thật, đã commit; doc + query + phương án ở GDD/analytics; không bắn `purchase`, dùng `iap_success`
 - [Nhóm P0 tăng trưởng](dungonrush-growth-p0.md) — 2026-11-05 No Ads, Starter Pack, popup thiếu gem, AutoOfferGate, vào thẳng game, thưởng 7 ngày, thông báo đẩy; LỆCH GỐC có chủ ý, đừng gỡ; builder RetentionUIBuilder
 - [Reskin 3 map dungeon](dungonrush-reskin-dungeon-maps.md) — art liền tấm, commit 8bc97939; 20 asset cũ Zombie/Cultist chưa xoá
@@ -129,3 +129,4 @@
 - [Camera căn map theo tỉ lệ màn](dungonrush-map-camera-fit.md) — MapCameraFitter: map giữa TopBarUI và hàng AUTO, lề 120 canvas; Boss Rush giữ camera gốc; test 16:9/1:2/22:10 OK 2026-11-12
 - [CanvasScaler Expand mọi tỉ lệ](dungonrush-canvas-scaler-expand.md) — 2026-11-12 UIMainGame2 + 49 popup + 12 builder đổi sang Expand (hết tràn ngang màn 20:9, hết cắt popup 16:9/iPad); test 5 tỉ lệ OK
 - [Cheat mở khoá + chọn màn](dungonrush-dev-cheat-unlock-level.md) — khoá level gom về FeatureUnlock.IsLevelReached; DevCheatPanel: công tắc mở hết + chọn màn/độ khó dungeon (2026-11-13)
+- [AppsFlyer ROI360](dungonrush-appsflyer-roi360.md) — bước 1–4 XONG 2026-11-19 (key + RTDN xanh); còn bước 5 mua thử License Tester trên máy thật
