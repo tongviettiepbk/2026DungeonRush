@@ -91,6 +91,8 @@ public class UIBossRushJoinPopup : BaseUI
         SetLoading(true);
         BossRushController.Instance.Join((ok, res) =>
         {
+            // Người chơi đóng popup lúc chờ server → popup đã Destroy; đụng btJoin sẽ văng NullReference (Crashlytics).
+            if (this == null) return;
             isJoining = false;
             SetLoading(false);
             if (!ok || res == null)
