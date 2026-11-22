@@ -1,4 +1,5 @@
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
+import { defineSecret } from "firebase-functions/params";
 import { onCall } from "firebase-functions/v2/https";
 import { GoogleAuth } from "google-auth-library";
 import { requireUid } from "./clan";
@@ -14,8 +15,9 @@ import {
 // iapPurchases/{sha256(token)} là sổ đối chiếu, KHÔNG phải quyền sở hữu: kinh tế game vẫn ở client, nên hàm này chặn
 // được biên lai giả/phát lại, không chặn được app đã vá bỏ cú gọi.
 //
-// Service account chạy function (<số project>-compute@developer.gserviceaccount.com) phải được mời vào Play Console
-// với quyền xem đơn hàng, và project phải bật Google Play Android Developer API. Xem server/README.md.
+// Gọi Play API bằng service account DÙNG CHUNG cho mọi game (appsflyer-iap@stickman-idle-rpg-zone, cùng SA của AppsFlyer
+// ROI360), key JSON nằm ở secret PLAY_SA_KEY. SA này phải có quyền View financial data + Manage orders and subscriptions
+// trên app trong Play Console; project của SA đã bật Google Play Android Developer API. Xem server/README.md.
 //
 // Chỉ có Google Play: iOS cần App Store Server API (key .p8), khi đó thêm nhánh ở đây.
 
@@ -23,12 +25,25 @@ const IAP_PURCHASES = "iapPurchases";
 const PLAY_API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications";
 const PLAY_API_TIMEOUT_MS = 15000;
 
-const playAuth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
+const PLAY_SA_KEY = defineSecret("PLAY_SA_KEY");
+
+// Secret chỉ đọc được lúc chạy, không đọc được lúc nạp module, nên tạo lần đầu cần dùng.
+let playAuth: GoogleAuth | null = null;
+
+function getPlayAuth(): GoogleAuth {
+  if (!playAuth) {
+    playAuth = new GoogleAuth({
+      credentials: JSON.parse(PLAY_SA_KEY.value()),
+      scopes: ["https://www.googleapis.com/auth/androidpublisher"],
+    });
+  }
+  return playAuth;
+}
 
 export type FetchPurchase = (request: VerifyRequest) => Promise<PlayPurchase>;
 
 async function fetchFromPlay({ packageName, productId, purchaseToken }: VerifyRequest): Promise<PlayPurchase> {
-  const client = await playAuth.getClient();
+  const client = await getPlayAuth().getClient();
   const url = `${PLAY_API}/${encodeURIComponent(packageName)}/purchases/products/` +
     `${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`;
   const response = await client.request<PlayPurchase>({ url, timeout: PLAY_API_TIMEOUT_MS });
@@ -84,7 +99,7 @@ export async function verifyOrder(uid: string, data: Partial<VerifyRequest>, fet
   });
 }
 
-export const verifypurchase = onCall(async (request) => {
+export const verifypurchase = onCall({ secrets: [PLAY_SA_KEY] }, async (request) => {
   const uid = requireUid(request);
   return verifyOrder(uid, (request.data ?? {}) as Partial<VerifyRequest>, fetchFromPlay);
 });

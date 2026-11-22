@@ -48,9 +48,11 @@ project `demo-dungeonrush`). Trên emulator mọi tài khoản đều là admin 
 
 Hàm gọi được Google cần cấu hình 1 lần:
 
-1. Google Cloud Console của project: bật **Google Play Android Developer API**.
-2. Play Console → **Users and permissions** → mời `970487268119-compute@developer.gserviceaccount.com`, cấp quyền xem dữ liệu tài chính + quản lý đơn hàng cho app.
-3. App phải có trên Play Console, mã sản phẩm `tnt.*` phải được tạo và kích hoạt.
+1. Dùng service account CHUNG mọi game `appsflyer-iap@stickman-idle-rpg-zone.iam.gserviceaccount.com` (cùng SA của AppsFlyer ROI360, project của nó đã bật Google Play Android Developer API). Không tạo SA mới.
+2. Play Console → **Users and permissions** → SA trên phải có quyền **View financial data** + **Manage orders and subscriptions** cho app (thêm app vào SA có sẵn, không mời SA khác).
+3. Nạp key JSON của SA vào secret (1 lần mỗi project Firebase), rồi deploy lại hàm:
+   `firebase functions:secrets:set PLAY_SA_KEY --data-file ~/Desktop/ios-cert/stickman-idle-rpg-zone-87a27c0a6b2f.json`
+4. App phải có trên Play Console, mã sản phẩm `tnt.*` phải được tạo và kích hoạt.
 
 Chưa cấu hình thì server trả `error` (log `play-api-401/403/...-app-not-found`), client giữ đơn treo và thử lại sau, người chơi không mất tiền.
 
