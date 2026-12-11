@@ -598,7 +598,13 @@ public static class ShopService
     {
         return type == RewardedChestType.Gem
             ? REWARDED_CHEST_GEM_AMOUNT
-            : REWARDED_CHEST_LOOTBOX_BASE + REWARDED_CHEST_LOOTBOX_PER_STEP * (GameData.userData.player.playerLevel / REWARDED_CHEST_LOOTBOX_LEVEL_STEP);
+            : GetLevelLootboxAmount();
+    }
+
+    // Số hòm theo level người chơi: 30 + 10 mỗi 10 level. Dùng chung cho rương bay + nút video popup lên level.
+    public static int GetLevelLootboxAmount()
+    {
+        return REWARDED_CHEST_LOOTBOX_BASE + REWARDED_CHEST_LOOTBOX_PER_STEP * (GameData.userData.player.playerLevel / REWARDED_CHEST_LOOTBOX_LEVEL_STEP);
     }
 
     // ksh + OnRewardedButtonClicked gốc: cộng thưởng rồi +1 lượt trong ngày.

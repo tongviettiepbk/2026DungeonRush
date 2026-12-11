@@ -1,0 +1,96 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Concept nút video popup lên level (2026-12-11). Kit chung tools/concept/kit/kit.css, 1 px CSS = 2 đơn vị canvas.
+     Chụp: tools/concept/render_concept.sh tools/concept/levelup_ad/concept.html tools/concept/levelup_ad/concept.png 1620 1500 -->
+<base href="../../../2026DungeonRushUnity/Assets/_Assets/Art/">
+<link rel="stylesheet" href="../../../../tools/concept/kit/kit.css">
+<style>
+body{display:flex;flex-wrap:nowrap;gap:22px;width:1700px;align-items:flex-start}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cap{color:#cfcde0;font-size:17px;font-family:sans-serif;max-width:520px;text-align:center;line-height:1.4}
+.cap b{color:#fff}
+.scr{width:530px;background:#3e3d4d;border-radius:18px;padding:30px 0;display:flex;justify-content:center;position:relative}
+.w968{width:484px}
+.thd{width:100%;display:grid;grid-template-columns:1fr 70px 70px;color:#7a5c3c;font-size:15px;padding:0 6px}
+.thd span:not(:first-child){text-align:right}
+.trow{height:26px;margin-bottom:3px;border-style:solid;border-width:4px;border-image-slice:8 fill;display:grid;grid-template-columns:1fr 70px 70px;align-items:center;padding:0 4px}
+.trow span{font-size:13px}
+.trow span:not(:first-child){text-align:right}
+.trow .up{color:#9dff7a}
+.rew{display:flex;align-items:center;gap:14px}
+/* nút video: xanh lá, to, nội dung = icon video | hòm + gem */
+.ad{position:relative;height:80px;padding:0 30px 0 14px;gap:8px}
+.ad .ic{height:34px}
+.ad .sep{width:3px;height:40px;background:rgba(0,0,0,.25);border-radius:2px}
+.ad .rw{display:flex;align-items:center;gap:4px}
+.ad .rw img{height:34px}
+.ad .rw .o{font-size:27px}
+.ad .pl{font-size:22px;margin:0 2px}
+.x2{position:absolute;right:-30px;top:-34px;width:56px;height:56px;background:url(1_UIKit/Mining/badge_discount.png) center/contain no-repeat;display:flex;align-items:center;justify-content:center;transform:rotate(12deg)}
+.x2 .o{font-size:22px}
+/* nhịp nhún: chỉ để minh hoạ (ảnh tĩnh vẽ 2 khung) */
+.ghost{opacity:.35;transform:scale(1.06)}
+.note{color:#ffd35a;font:14px sans-serif}
+</style></head><body>
+
+<!-- A. Ngang: Complete xám nhỏ | video xanh to -->
+<div class="col"><div class="cap"><b>Phương án A — 2 nút ngang</b>: Complete thu nhỏ, đổi sang <b>xám</b>. Nút video <b>xanh lá</b> rộng gấp đôi: icon video | 📦50 + 💎30. Bỏ chữ "Claim x2", con dấu <b>x2</b> đỏ ở góc thay chip hòm cũ.</div>
+<div class="scr"><div class="pp w968">
+ <div class="hd"><span class="o">Level 24!</span><div class="x"></div></div>
+ <div class="bd" style="gap:8px">
+  <span class="brown" style="font-size:18px">Rarity Table</span>
+  <div class="thd"><span>Tier</span><span>Lv 24</span><span>Lv 25</span></div>
+  <div style="width:100%">
+   <div class="trow" style="border-image-source:url(1_UIKit/RarityTable/bar_common.png)"><span class="o3">Common</span><span class="o3">0.00%</span><span class="o3">0.00%</span></div>
+   <div class="trow" style="border-image-source:url(1_UIKit/RarityTable/bar_uncommon.png)"><span class="o3">Uncommon</span><span class="o3">64.67%</span><span class="o3">55.81%</span></div>
+   <div class="trow" style="border-image-source:url(1_UIKit/RarityTable/bar_rare.png)"><span class="o3">Rare</span><span class="o3">32.00%</span><span class="o3 up">40.00%</span></div>
+   <div class="trow" style="border-image-source:url(1_UIKit/RarityTable/bar_epic.png)"><span class="o3">Epic</span><span class="o3">2.50%</span><span class="o3 up">3.12%</span></div>
+   <div class="trow" style="border-image-source:url(1_UIKit/RarityTable/bar_legendary.png)"><span class="o3">Legendary</span><span class="o3">0.78%</span><span class="o3 up">1.00%</span></div>
+   <div class="trow" style="border-image-source:url(1_UIKit/RarityTable/bar_mythic.png)"><span class="o3">Mythic</span><span class="o3">0.05%</span><span class="o3 up">0.07%</span></div>
+   <div class="trow" style="border-image-source:url(1_UIKit/RarityTable/bar_artifact.png)"><span class="o3">Artifact</span><span class="o3">0.00%</span><span class="o3">0.00%</span></div>
+   <div class="trow" style="border-image-source:url(1_UIKit/RarityTable/bar_ancient.png)"><span class="o3">Ancient</span><span class="o3">0.00%</span><span class="o3">0.00%</span></div>
+   <div class="trow" style="border-image-source:url(1_UIKit/RarityTable/bar_immortal.png)"><span class="o3">Immortal</span><span class="o3">0.00%</span><span class="o3">0.00%</span></div>
+   <div class="trow" style="border-image-source:url(1_UIKit/RarityTable/bar_divine.png)"><span class="o3">Divine</span><span class="o3">0.00%</span><span class="o3">0.00%</span></div>
+  </div>
+  <div class="rew"><span class="brown" style="font-size:18px">Rewards</span><div class="stat" style="width:130px;height:50px;justify-content:center"><img src="2_Icons/Currency/gem.png"><span class="o" style="font-size:24px">15</span></div></div>
+  <div style="display:flex;gap:18px;align-items:center;margin-top:10px">
+   <div class="b gr" style="width:130px;min-width:0;padding:0 8px"><span class="o" style="font-size:21px">Complete</span></div>
+   <div class="b g ad" style="width:300px"><img class="ic" src="1_UIKit/Companion/icon_ad.png"><div class="sep"></div>
+    <div class="rw"><img src="2_Icons/Currency/box_icon.png"><span class="o">50</span></div><span class="o pl">+</span>
+    <div class="rw"><img src="2_Icons/Currency/gem.png"><span class="o">30</span></div>
+    <div class="x2"><span class="o">x2</span></div></div>
+  </div>
+ </div>
+</div></div></div>
+
+<!-- B. Dọc: video to trên, Complete xám nhỏ dưới -->
+<div class="col"><div class="cap"><b>Phương án B — video trên, Complete dưới</b>: nút video xanh gần hết bề ngang, Complete thành nút xám thấp bên dưới (mắt chạm nút video trước). Cao thêm ~60 đơn vị.</div>
+<div class="scr" style="flex-direction:column;align-items:center">
+ <div class="pp w968"><div class="bd" style="margin-top:0;gap:12px">
+  <div class="rew"><span class="brown" style="font-size:18px">Rewards</span><div class="stat" style="width:130px;height:50px;justify-content:center"><img src="2_Icons/Currency/gem.png"><span class="o" style="font-size:24px">15</span></div></div>
+  <div class="b g ad" style="width:330px;margin-top:8px"><img class="ic" src="1_UIKit/Companion/icon_ad.png"><div class="sep"></div>
+   <div class="rw"><img src="2_Icons/Currency/box_icon.png"><span class="o">50</span></div><span class="o pl">+</span>
+   <div class="rw"><img src="2_Icons/Currency/gem.png"><span class="o">30</span></div>
+   <div class="x2"><span class="o">x2</span></div></div>
+  <div class="b gr sm" style="width:190px"><span class="o">Complete</span></div>
+ </div></div>
+</div></div>
+
+<!-- C. Trạng thái nút video (dùng cho cả A/B) -->
+<div class="col"><div class="cap"><b>Trạng thái nút video</b> (theo phương án A)</div>
+<div class="scr" style="flex-direction:column;align-items:center;gap:30px;padding:40px 0">
+ <div class="col"><div class="b g ad" style="width:300px"><img class="ic" src="1_UIKit/Companion/icon_ad.png"><div class="sep"></div>
+  <div class="rw"><img src="2_Icons/Currency/box_icon.png"><span class="o">50</span></div><span class="o pl">+</span>
+  <div class="rw"><img src="2_Icons/Currency/gem.png"><span class="o">30</span></div><div class="x2"><span class="o">x2</span></div></div>
+  <span class="note">Bình thường — nhún nhẹ: scale 1 → 1.06 → 1, 0.9s, lặp, InOutSine</span></div>
+ <div class="col"><div class="b g ad" style="width:300px">
+  <div class="rw"><img src="2_Icons/Currency/box_icon.png"><span class="o">50</span></div><span class="o pl">+</span>
+  <div class="rw"><img src="2_Icons/Currency/gem.png"><span class="o">30</span></div><div class="x2"><span class="o">x2</span></div></div>
+  <span class="note">Đã mua No Ads — bỏ icon video + vạch, vẫn nhún</span></div>
+ <div class="col"><div class="b gr ad" style="width:300px"><span class="o" style="font-size:24px">Loading...</span><div class="x2" style="filter:grayscale(1)"><span class="o">x2</span></div></div>
+  <span class="note">Đang chờ video — xám, dừng nhún, khoá nút X + Complete</span></div>
+ <div class="col"><div class="b gr" style="width:130px;min-width:0;padding:0 8px"><span class="o" style="font-size:21px">Complete</span></div>
+  <span class="note">Complete xám = nhận ×1 (15 gem), không hòm</span></div>
+</div></div>
+
+</body></html>

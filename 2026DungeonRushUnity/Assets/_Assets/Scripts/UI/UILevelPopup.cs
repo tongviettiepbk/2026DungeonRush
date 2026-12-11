@@ -12,9 +12,18 @@ using UnityEngine.UI;
 //    nảy lần lượt từ dưới lên, nháy nền và đổi số sang level mới → gem bay về lobby.
 //  - Max level: nút xám "MAXED" không bấm được, ẩn thanh exp.
 //  - Tay chỉ nút Complete (kmn gốc) khi chưa lên level lần nào (FTUE step 2); bấm Complete là xong step.
+//  - LỆCH GỐC có chủ ý (user chốt 2026-12-11, concept tools/concept/levelup_ad phương án B): nút video xanh to
+//    (icon video | hòm + gem ×2, dấu x2 ở góc, nhún nhẹ) nằm trên, Complete xám nằm dưới → gem ×2 + hòm loot
+//    theo công thức rương bay (ShopService.GetLevelLootboxAmount). Hiện từ level AD_MIN_LEVEL và sau FTUE LevelUp;
+//    panel cao thêm AdPanelExtraHeight lúc có nút video. Mua No Ads: bỏ icon video, bấm nhận luôn;
+//    video lỗi/bỏ thì giữ popup để bấm lại.
 // Prefab Resources/Prefabs/UI/UILevelPopup do LevelPopupPrefabBuilder dựng từ LevelPopup.prefab rip.
 public class UILevelPopup : BaseUI
 {
+    private const string AD_PLACEMENT = "level_up_x2";
+    private const int AD_GEM_MULTIPLIER = 2;
+    private const int AD_MIN_LEVEL = 5;
+
     public TMP_Text LevelText;
     public Button CompleteButton;
     public Image CompleteButtonImage;
@@ -32,6 +41,22 @@ public class UILevelPopup : BaseUI
     public Button DarkButton;
     public TMP_Text GemCountText;
     public TutorialUI LevelUpTutorialUI;
+    // Nút video (lệch gốc). AdClaimRoot bọc nút để nhún (PressButtonUI đã scale chính nút khi bấm).
+    public RectTransform PanelRect;
+    public float AdPanelExtraHeight = 120f;
+    public RectTransform AdClaimRoot;
+    public Button AdClaimButton;
+    public Image AdClaimButtonImage;
+    public GameObject AdContent;
+    public List<GameObject> AdIconObjects = new List<GameObject>();   // icon video + vạch ngăn, ẩn khi mua No Ads
+    public TMP_Text AdLootboxText;
+    public TMP_Text AdGemText;
+    public TMP_Text AdLoadingText;
+    public Image AdBadgeImage;
+    public Sprite AdClaimButtonSprite;
+    public Sprite DisabledButtonSprite;
+    public float AdBounceScale = 1.06f;
+    public float AdBounceHalfDuration = 0.45f;
 
     // Nút đổi sprite (concept batch1): Complete = xanh lá, MAXED = xám.
     public Sprite CompleteButtonSprite;
@@ -47,13 +72,18 @@ public class UILevelPopup : BaseUI
 
     private bool isAnimating;       // ywi
     private bool isCloseOnClickDark = true;
+    private bool isWaitingAd;
+    private float panelBaseHeight;
+    private Tween adBounceTween;
     private Sequence levelUpSequence;
 
     protected override void Awake()
     {
         base.Awake();
         CompleteButton.onClick.AddListener(OnCompleteClicked);
-        if (CloseButton != null) CloseButton.onClick.AddListener(Close);
+        if (AdClaimButton != null) AdClaimButton.onClick.AddListener(OnAdClaimClicked);
+        if (PanelRect != null) panelBaseHeight = PanelRect.sizeDelta.y;
+        if (CloseButton != null) CloseButton.onClick.AddListener(OnCloseClicked);
         if (DarkButton != null) DarkButton.onClick.AddListener(OnDarkClicked);
     }
 
@@ -64,6 +94,7 @@ public class UILevelPopup : BaseUI
         PlayerExpService.LevelUpReady -= OnExperienceChanged;
         PlayerExpService.ExperienceChanged += OnExperienceChanged;
         PlayerExpService.LevelUpReady += OnExperienceChanged;
+        isWaitingAd = false;
         Refresh();
         SetGemReward(GameData.userData.player.playerLevel);
     }
@@ -74,6 +105,7 @@ public class UILevelPopup : BaseUI
         PlayerExpService.ExperienceChanged -= OnExperienceChanged;
         PlayerExpService.LevelUpReady -= OnExperienceChanged;
         levelUpSequence?.Kill();
+        StopAdBounce();
         isAnimating = false;
         base.Close();
     }
@@ -83,12 +115,19 @@ public class UILevelPopup : BaseUI
         PlayerExpService.ExperienceChanged -= OnExperienceChanged;
         PlayerExpService.LevelUpReady -= OnExperienceChanged;
         levelUpSequence?.Kill();
+        adBounceTween?.Kill();
     }
 
     // kmo / kmp gốc: đang chạy hiệu ứng lên level thì để hiệu ứng vẽ.
     private void OnExperienceChanged()
     {
         if (!isAnimating) Refresh();
+    }
+
+    // Đang chờ video thì không cho đóng, tránh xem xong mà mất thưởng.
+    private void OnCloseClicked()
+    {
+        if (!isWaitingAd) Close();
     }
 
     // Popup.CloseOnClickDark gốc: đang chờ Complete thì bấm nền tối không đóng.
@@ -111,6 +150,7 @@ public class UILevelPopup : BaseUI
             CompleteButtonText.text = Loc.L("Popup.Level.Maxed");
             CompleteButtonImage.sprite = MaxedButtonSprite;
             ExperienceSlider.gameObject.SetActive(false);
+            SetAdClaimVisible(false);
             return;
         }
 
@@ -121,11 +161,13 @@ public class UILevelPopup : BaseUI
         CompleteButton.gameObject.SetActive(isReady);
         ExperienceSlider.gameObject.SetActive(!isReady);
         isCloseOnClickDark = !isReady;
+        SetAdClaimVisible(isReady && !isAnimating && CanShowAdClaim());
         if (isReady)
         {
             CompleteButtonText.text = Loc.L("Popup.Level.Complete");
             CompleteButtonImage.sprite = CompleteButtonSprite;
-            CompleteButton.interactable = !isAnimating;
+            CompleteButton.interactable = !isAnimating && !isWaitingAd;
+            RefreshAdClaim();
             return;
         }
 
@@ -181,26 +223,119 @@ public class UILevelPopup : BaseUI
             GemCountText.text = "<sprite=0> " + GameData.staticData.experience.GetLevelUpGemReward(level + 1);
     }
 
+    // Nút video chỉ hiện sau FTUE LevelUp và từ level AD_MIN_LEVEL (level đầu lên quá nhanh).
+    private static bool CanShowAdClaim()
+    {
+        return GameData.userData.player.playerLevel >= AD_MIN_LEVEL && TutorialService.IsCompleted(FtueStep.LevelUp);
+    }
+
+    // Ẩn/hiện nút video + nới panel cao thêm cho hàng nút video.
+    private void SetAdClaimVisible(bool visible)
+    {
+        if (AdClaimRoot != null) AdClaimRoot.gameObject.SetActive(visible);
+        if (PanelRect != null)
+            PanelRect.sizeDelta = new Vector2(PanelRect.sizeDelta.x, panelBaseHeight + (visible ? AdPanelExtraHeight : 0f));
+        if (!visible) StopAdBounce();
+    }
+
+    // Xanh = xem video (No Ads: bỏ icon video), xám "Loading..." = đang chờ video (dừng nhún).
+    private void RefreshAdClaim()
+    {
+        if (AdClaimButton == null || !AdClaimRoot.gameObject.activeSelf) return;
+        bool isNoAds = GameData.userData.shop.isNoAdsBought;
+        AdClaimButton.interactable = !isAnimating && !isWaitingAd;
+        AdClaimButtonImage.sprite = isWaitingAd ? DisabledButtonSprite : AdClaimButtonSprite;
+        AdContent.SetActive(!isWaitingAd);
+        AdLoadingText.gameObject.SetActive(isWaitingAd);
+        AdLoadingText.text = Loc.L("Common.Loading");
+        foreach (GameObject icon in AdIconObjects)
+            if (icon != null) icon.SetActive(!isNoAds);
+        AdLootboxText.text = ShopService.GetLevelLootboxAmount().ToString();
+        AdGemText.text = (GameData.staticData.experience.GetLevelUpGemReward(GameData.userData.player.playerLevel + 1) * AD_GEM_MULTIPLIER).ToString();
+        if (AdBadgeImage != null) AdBadgeImage.color = isWaitingAd ? new Color(0.6f, 0.6f, 0.6f, 1f) : Color.white;
+        if (isWaitingAd) StopAdBounce();
+        else StartAdBounce();
+    }
+
+    // Nhún nhẹ: scale 1 → AdBounceScale → 1, lặp (InOutSine).
+    private void StartAdBounce()
+    {
+        if (adBounceTween != null && adBounceTween.IsActive()) return;
+        AdClaimRoot.localScale = Vector3.one;
+        adBounceTween = AdClaimRoot.DOScale(AdBounceScale, AdBounceHalfDuration)
+            .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetUpdate(true).SetTarget(this);
+    }
+
+    private void StopAdBounce()
+    {
+        adBounceTween?.Kill();
+        adBounceTween = null;
+        if (AdClaimRoot != null) AdClaimRoot.localScale = Vector3.one;
+    }
+
     // kms gốc.
     private void OnCompleteClicked()
     {
-        if (PlayerExpService.IsMaxLevel || isAnimating || !PlayerExpService.IsLevelUpReady) return;
+        if (!CanLevelUp()) return;
         TutorialService.Complete(FtueStep.LevelUp);
         if (LevelUpTutorialUI != null) LevelUpTutorialUI.Hide();
-        PlayLevelUp();
+        PlayLevelUp(false);
     }
 
-    // kmt gốc.
-    private void PlayLevelUp()
+    private bool CanLevelUp()
+    {
+        return !PlayerExpService.IsMaxLevel && !isAnimating && !isWaitingAd && PlayerExpService.IsLevelUpReady;
+    }
+
+    private void OnAdClaimClicked()
+    {
+        if (!CanLevelUp() || !CanShowAdClaim()) return;
+
+        if (GameData.userData.shop.isNoAdsBought)
+        {
+            Analytics.LogAdSkippedNoAds(AD_PLACEMENT);
+            PlayLevelUp(true);
+            return;
+        }
+
+        isWaitingAd = true;
+        Refresh();
+        MediationAds.Instance.ShowRewardedVideoAd(AD_PLACEMENT, result =>
+        {
+            isWaitingAd = false;
+            // Popup bị đóng lúc chờ video thì không lên level ở đây (người chơi mở lại vẫn bấm được).
+            if (this == null || !gameObject.activeInHierarchy) return;
+            if (result == ShowResultADS.Finished && CanLevelUp())
+                PlayLevelUp(true);
+            else
+                Refresh();
+        });
+    }
+
+    // kmt gốc. withAdBonus (lệch gốc): gem ×AD_GEM_MULTIPLIER + hòm loot theo level trước khi lên.
+    private void PlayLevelUp(bool withAdBonus)
     {
         isAnimating = true;
         CompleteButton.gameObject.SetActive(false);
+        SetAdClaimVisible(false);
         isCloseOnClickDark = false;
         AudioManager.Instance.PlayLevelUp();
 
         // kmz: cộng gem trước khi lên level (bay về lobby lúc hiệu ứng xong).
         int gem = GameData.staticData.experience.GetLevelUpGemReward(GameData.userData.player.playerLevel + 1);
-        using (Analytics.Scope("level_up")) GameData.userData.items.Receive(ItemType.GEM, gem);
+        if (withAdBonus)
+        {
+            gem *= AD_GEM_MULTIPLIER;
+            using (Analytics.Scope(AD_PLACEMENT))
+            {
+                GameData.userData.items.Receive(ItemType.GEM, gem);
+                GameData.userData.items.Receive(ItemType.LOOT_TICKET, ShopService.GetLevelLootboxAmount());
+            }
+        }
+        else
+        {
+            using (Analytics.Scope("level_up")) GameData.userData.items.Receive(ItemType.GEM, gem);
+        }
         PlayerExpService.CompleteLevelUp();
 
         int newLevel = GameData.userData.player.playerLevel;

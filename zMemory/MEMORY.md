@@ -64,7 +64,7 @@
 - [Loot + Auto Loot theo gốc](dungonrush-forge-auto-loot.md) — người mới +100 búa (gốc 240, hạ 2026-12-11); 2026-10-15: ForgeUIController + popup gốc, bán đồ = EXP, UserForgeData; builder Tools/DungeonRush/Build Forge UI; chữ popup tiếng Anh (font thiếu dấu)
 - [Nút Boost xem quảng cáo](dungonrush-ad-boost-button.md) — Boost x2 +5m cạnh Loot = EXP ×AdBoostWorth/AdBoostDuration (Mastery), trần 12 lượt; icon = IsAd; dựng 2026-10-16
 - [FX mảnh EXP campaign](dungonrush-exp-shard-drop.md) — quái chết rơi mảnh exp, thắng bay về hero (LootDropController gốc); dựng 2026-10-16
-- [Thanh exp + lên level](dungonrush-experience-ui-levelup.md) — ExperienceUI + UILevelPopup theo gốc: exp chặn ở mức đầy, bấm Complete mới lên level (+gem); dựng 2026-10-16
+- [Thanh exp + lên level](dungonrush-experience-ui-levelup.md) — ExperienceUI + UILevelPopup theo gốc: exp chặn ở mức đầy, bấm Complete mới lên level (+gem); dựng 2026-10-16; 2026-12-11 thêm nút video Claim x2 gem + hòm (lệch gốc)
 - [Hệ Đào mỏ (Mining)](dungonrush-mining-system.md) — nguồn quặng Wing; dựng theo gốc 2026-10-16 (cuốc/khoan/cuốc vàng, A*, ads, offer); builder Tools/DungeonRush/Build Mining; tool/quặng ở UserItemData
 - [Tutorial FTUE gốc](dungonrush-ftue-tutorial.md) — tay chỉ mềm, 18 step int; 18/18 step đã gắn (21 xong 2026-10-17), USER CHƯA TEST; nút Boss (22) luôn ẩn vì Boss Gate tắt
 - [Battle Pass](dungonrush-battle-pass.md) — dựng theo gốc 2026-10-17 (CHƯA test Play): mốc 20+5k theo HighestLevel, Free/Premium, pool thưởng gốc
