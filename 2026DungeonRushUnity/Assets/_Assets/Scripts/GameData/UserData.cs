@@ -147,7 +147,7 @@ public class UserData
 
         if (isNewUser)
         {
-            // Quà người mới: GameResources.StartingLootBoxCount gốc (remote config starting_loot_box_count = 240).
+            // Quà người mới: 100 hộp (gốc 240, đã hạ — xem ForgeService.STARTING_LOOT_BOX_COUNT).
             items.Receive(ItemType.LOOT_TICKET, ForgeService.STARTING_LOOT_BOX_COUNT);
             RefreshNewDay();
             Save(true);

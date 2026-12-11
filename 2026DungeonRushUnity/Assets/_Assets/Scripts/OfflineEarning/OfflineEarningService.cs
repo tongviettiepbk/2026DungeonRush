@@ -13,12 +13,13 @@ public struct OfflineEarningResult
 }
 
 // Thưởng offline "Combat Summary" (OfflineEarnningPopup + GameplayUI.kjc/kjd gốc, reverse libil2cpp v41).
-// Số gốc lấy từ GameResources: MaxOfflineSeconds = 14400, HammerPerMinute = 1; exp mỗi phút = exp thắng 1 màn hiện tại.
+// Số gốc lấy từ GameResources: MaxOfflineSeconds = 14400, HammerPerMinute = 1 (đã hạ còn 10 hộp/giờ — LỆCH GỐC có chủ ý); exp mỗi phút = exp thắng 1 màn hiện tại.
 // Gốc dùng giờ server (TimeController); project chưa có nên dùng giờ UTC của máy như ShopService.
 public static class OfflineEarningService
 {
     public const int MAX_OFFLINE_SECONDS = 14400;   // GameResources.MaxOfflineSeconds (4h), nhân Mastery MaxOfflineTime
-    public const int HAMMER_PER_MINUTE = 1;         // GameResources.HammerPerMinute
+    // LỆCH GỐC có chủ ý (user chốt 2026-12-11): gốc HammerPerMinute = 1 (60/giờ, trần 4h = 240) → 10 hộp/giờ, trần 4h = 40.
+    public const int HAMMER_PER_HOUR = 10;
     public const int MIN_SECONDS_TO_SHOW = 60;      // GameplayUI.kjc: vắng dưới 1 phút thì không bật popup
     public const float HEARTBEAT_INTERVAL = 10f;    // GameplayUI.Update: chu kỳ đẩy mốc khi đang chơi
     public const string AD_PLACEMENT = "2x_offline_collect";
@@ -60,10 +61,10 @@ public static class OfflineEarningService
 
         int minutes = result.duration / 60;
         result.exp = Mathf.RoundToInt(worth * (expPerMinute * minutes));
-        result.lootBox = Mathf.RoundToInt(worth * (HAMMER_PER_MINUTE * minutes));
+        result.lootBox = Mathf.RoundToInt(worth * (HAMMER_PER_HOUR * minutes / 60f));
         result.enemies = Mathf.RoundToInt(Random.Range(ENEMY_RANDOM_MIN, ENEMY_RANDOM_MAX) * ENEMY_PER_SECOND * result.duration);
         result.expPerHour = Mathf.RoundToInt(worth * (expPerMinute * 60));
-        result.lootBoxPerHour = Mathf.RoundToInt(worth * (HAMMER_PER_MINUTE * 60));
+        result.lootBoxPerHour = Mathf.RoundToInt(worth * HAMMER_PER_HOUR);
         return result;
     }
 

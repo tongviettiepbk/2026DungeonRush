@@ -14,6 +14,8 @@ Popup thưởng offline lúc mới vào game: `UIOfflineEarningPopup` (UIKey.Off
 - Nút X = nhận ×1 (không có nút bỏ qua); "Collect x2" = quảng cáo `2x_offline_collect` (No Ads thì nhận luôn). Nhận xong: mốc = now − (elapsed % 60); exp cộng KHÔNG qua boost exp Store (hdq cờ boost = false).
 - Số hiển thị kiểu K/M (`ShopUIUtil.FormatAmount`), thời gian `ShopUIUtil.FormatDuration` (đã nâng lên đủ d/h/m/s, tối đa 2 đơn vị như ev.ehx).
 
+**LỆCH GỐC có chủ ý (user chốt 2026-12-11, đừng gỡ):** rương offline hạ từ 1/phút (60/giờ, trần 4h = 240) xuống `HAMMER_PER_HOUR = 10` → rương = round(worth × 10 × minutes / 60), trần 4h = 40. **Why:** user thấy nguồn hộp loot miễn phí quá nhiều. Exp offline giữ nguyên gốc.
+
 **Project khác gốc:** dùng giờ UTC của máy (`ShopService.Now()`), gốc dùng giờ server. Hook ở `UIMainLobby.Start` + `UpdateOfflineHeartbeat`; AutoSaveManager lo ghi mốc.
 
 **Reverse 2026-10-17: nút lobby BỊ TẮT ở gốc v41** — GameplayUI.kim/kka đều SetActive(false), OfflineEarningButton.kow (hàm hiện) không ai gọi; QuickEarnings cũng ẩn → chờ user quyết có làm không. **Chưa làm:** nút OfflineEarningButton ở lobby (chấm đỏ khi tích ≥ 600s, mở lại popup) + `LastManualCollectTime`; trạng thái nút x2 "Loading" khi ads chưa sẵn (MediationAds chưa có API kiểm tra); hiệu ứng icon bay về lobby (kpu); các khối bản rip để TẮT sẵn không dùng: DurationText, RewardParent, Coin/HammerPerSecond (thanh fill theo phút), QuickEarnings (User.QuickEarningsDailyCount — tính năng gốc đã ẩn).
