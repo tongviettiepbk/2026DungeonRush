@@ -464,6 +464,12 @@ public static class Analytics
         }
     }
 
+    // Inter chen giữa (InterstitialPacing, giãn 180 giây). result: finished / failed (chưa nạp xong hoặc lỗi chiếu).
+    public static void LogInterResult(string placement, string result)
+    {
+        Log("ad_inter_result", ("placement", placement), ("result", result));
+    }
+
     // Người chơi đã mua No Ads: chỗ gọi trao thưởng ngay, không qua SDK quảng cáo.
     public static void LogAdSkippedNoAds(string placement)
     {

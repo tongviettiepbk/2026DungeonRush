@@ -15,6 +15,7 @@ iap_fail,"product_id · reason(usercancelled/not_available/verify_failed/…) ·
 iap_success,"product_id · transaction_id · price_local · currency_local · price_usd · popup · nth_purchase · iap_usd_total",PurchaseController.OnPurchased,bán được ở cửa nào; không mang value để không cộng trùng in_app_purchase
 ad_rw_request,"placement · ready",MaxAdController.ShowRewardedVideoAd,muốn xem mà quảng cáo chưa sẵn
 ad_rw_result,"placement · result(finished/skipped/failed/skipped_noads) · format(rewarded/interstitial)",MaxAdController + 3 chỗ gọi tự xử lý No Ads,quảng cáo đặt ở đâu được xem; format=interstitial là rewarded chưa sẵn nên chiếu interstitial dự phòng, vẫn tính xem xong
+ad_inter_result,"placement(tab_shop/tab_pet/tab_dungeon/tab_event/tab_clan/forge_sell/forge_equip) · result(finished/failed)",InterstitialPacing → MaxAdController.ShowInterstitialAd,inter chen giữa (từ level 6, giãn 180 giây) chiếu được bao nhiêu; failed = chưa nạp xong
 rewarded_chest_spawn,type,RewardedChestUI,rương bay hiện bao nhiêu lần: mẫu số của tỉ lệ nhận
 ad_impression / ad_revenue_sdk,"ad_platform · ad_source · ad_unit_name · ad_format · currency · value",FirebaseServices.LogAdRevenue,doanh thu quảng cáo; BigQuery đọc ad_revenue_sdk
 ads_reward_load_fail / ads_reward_show_success / ads_reward_show_fail / ads_reward_complete,,MaxAdController,phễu SDK rewarded; load_fail chỉ lần hỏng đầu mỗi chuỗi

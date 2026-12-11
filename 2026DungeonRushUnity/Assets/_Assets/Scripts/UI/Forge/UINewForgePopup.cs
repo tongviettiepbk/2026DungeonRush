@@ -111,6 +111,7 @@ public class UINewForgePopup : BaseUI
         equipped = other;
         other = temp;
         Refresh();
+        InterstitialPacing.TryShow("forge_equip");
     }
 
     private void OnClickSell()
@@ -130,6 +131,7 @@ public class UINewForgePopup : BaseUI
     {
         AudioManager.Instance.PlayItemSell();
         Close();
+        InterstitialPacing.TryShow("forge_sell");
     }
 
     private void SetConfirmVisible(bool visible)

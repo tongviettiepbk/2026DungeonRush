@@ -309,7 +309,10 @@ public class UIMainLobby : BaseUI
         if (index < listElementMenu.Count && listElementMenu[index] != null && listElementMenu[index].isOpen)
             CloseAllTabs();
         else
+        {
             OpenTab(type);
+            InterstitialPacing.TryShow("tab_" + type.ToString().ToLowerInvariant());
+        }
     }
 
     // Mở 1 tab thì đóng các tab còn lại (cả objSelect của element lẫn obj nội dung tab).

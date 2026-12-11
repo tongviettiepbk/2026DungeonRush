@@ -2,8 +2,8 @@ using System;
 using UnityEngine;
 using UnityEngine.Events;
 
-// Lớp SDK của MediationAds: quảng cáo có thưởng qua AppLovin MAX. Mọi chỗ gọi trong game chỉ dùng rewarded; interstitial
-// chỉ làm dự phòng: rewarded chưa nạp xong mà interstitial có sẵn thì chiếu interstitial, xem xong vẫn tính như rewarded
+// Lớp SDK của MediationAds: quảng cáo có thưởng qua AppLovin MAX. Interstitial dùng 2 việc: chen giữa theo InterstitialPacing
+// (tab dưới / Sell / Equip, giãn 180 giây), và làm dự phòng: rewarded chưa nạp xong mà interstitial có sẵn thì chiếu interstitial, xem xong vẫn tính như rewarded
 // thành công (user chốt 2026-12-11, vì 412/440 lần bấm x2 thưởng offline báo chưa có quảng cáo). Banner chưa làm. Editor + bản Dev (DevBuild) không gọi SDK: giữ nguyên hành vi base (trả Finished ngay) để test.
 public class MaxAdController : MediationAds
 {
@@ -14,6 +14,8 @@ public class MaxAdController : MediationAds
 
     private int retryAttempt;
     private int interRetryAttempt;
+    // Đang chiếu inter chen giữa (không phải inter dự phòng cho rewarded): lỗi chiếu thì không toast.
+    private bool isPacedInter;
 
     private void Awake()
     {
@@ -122,6 +124,35 @@ public class MaxAdController : MediationAds
         MaxSdk.ShowRewardedAd(AdUnit, placement);
     }
 
+    // Inter chen giữa (InterstitialPacing): người chơi không chủ động xin quảng cáo nên chưa sẵn thì bỏ qua im lặng, không toast.
+    public override void ShowInterstitialAd(string placement, UnityAction<ShowResultADS> callback = null)
+    {
+        UnityAction<ShowResultADS> tracked = result =>
+        {
+            Analytics.LogInterResult(placement, result.ToString().ToLowerInvariant());
+            callback?.Invoke(result);
+        };
+
+        if (DevBuild.IsEnabled)
+        {
+            base.ShowInterstitialAd(placement, tracked);
+            return;
+        }
+
+        if (string.IsNullOrEmpty(InterAdUnit) || MaxSdk.IsInterstitialReady(InterAdUnit) == false)
+        {
+            tracked(ShowResultADS.Failed);
+            return;
+        }
+
+        isRewarded = false;
+        isPacedInter = true;
+        rewardAdCallback = tracked;
+        IsFullscreenShowing = true;
+        AudioListener.pause = true;
+        MaxSdk.ShowInterstitial(InterAdUnit, placement);
+    }
+
     private void LoadAd()
     {
         MaxSdk.LoadRewardedAd(AdUnit);
@@ -150,7 +181,8 @@ public class MaxAdController : MediationAds
     private void OnInterDisplayFailed(string adUnitId, MaxSdkBase.ErrorInfo errorInfo, MaxSdkBase.AdInfo adInfo)
     {
         DebugCustom.LogError("[MAX] Interstitial display failed: " + errorInfo.Code + " " + errorInfo.Message);
-        UIManager.Instance.ShowToastMessage(MSG_AD_NOT_READY, isLocalize: false);
+        if (isPacedInter == false)
+            UIManager.Instance.ShowToastMessage(MSG_AD_NOT_READY, isLocalize: false);
         LoadInter();
         FinishFullscreen(ShowResultADS.Failed);
     }
@@ -227,6 +259,7 @@ public class MaxAdController : MediationAds
     {
         AudioListener.pause = false;
         IsFullscreenShowing = false;
+        isPacedInter = false;
 
         UnityAction<ShowResultADS> callback = rewardAdCallback;
         rewardAdCallback = null;
