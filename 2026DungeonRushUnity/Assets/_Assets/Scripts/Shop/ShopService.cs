@@ -552,13 +552,19 @@ public static class ShopService
     #region Rương quảng cáo (RewardedChestUI / RewardedChestPopup gốc)
 
     // Hằng số gốc (RewardedChestUI .ctor/.cctor, reverse il2cpp v41).
-    public const int REWARDED_CHEST_DAILY_LIMIT = 800;
+    // LỆCH GỐC có chủ ý (user chốt 2026-12-11): gốc 800 → 10 lượt NHẬN thành công/ngày; bay qua không bấm không tính.
+    public const int REWARDED_CHEST_DAILY_LIMIT = 10;
     public const float REWARDED_CHEST_GEM_CHANCE_DEFAULT = 10f;   // % ra Gem khi Mastery chưa bật
-    public const int REWARDED_CHEST_LOOTBOX_BASE = 10;            // hộp loot = 10 + 2 × playerLevel
-    public const int REWARDED_CHEST_LOOTBOX_PER_LEVEL = 2;
+    // LỆCH GỐC có chủ ý (user chốt 2026-12-11): gốc 10 + 2 × playerLevel → 30 + 10 mỗi 10 level
+    // (lv1-9 = 30, lv10-19 = 40, lv20-29 = 50, ...).
+    public const int REWARDED_CHEST_LOOTBOX_BASE = 30;
+    public const int REWARDED_CHEST_LOOTBOX_PER_STEP = 10;
+    public const int REWARDED_CHEST_LOOTBOX_LEVEL_STEP = 10;
     public const int REWARDED_CHEST_GEM_AMOUNT = 6;
     public const int REWARDED_CHEST_FIRST_DELAY = 100;            // giây sau khi vào game
     public const int REWARDED_CHEST_AFTER_DELAY = 60;             // sau khi nhận / đóng / bay hết đường
+    // LỆCH GỐC có chủ ý (user chốt 2026-12-11): người mua No Ads chờ 180s giữa 2 lượt (người thường 60s), lượt đầu vẫn 100s.
+    public const int REWARDED_CHEST_AFTER_DELAY_NO_ADS = 180;
     public const int REWARDED_CHEST_RETRY_DELAY = 15;             // đang không ở campaign → thử lại
 
     // ksj gốc: sang ngày mới (UTC) thì về 0 lượt.
@@ -592,7 +598,7 @@ public static class ShopService
     {
         return type == RewardedChestType.Gem
             ? REWARDED_CHEST_GEM_AMOUNT
-            : REWARDED_CHEST_LOOTBOX_BASE + REWARDED_CHEST_LOOTBOX_PER_LEVEL * GameData.userData.player.playerLevel;
+            : REWARDED_CHEST_LOOTBOX_BASE + REWARDED_CHEST_LOOTBOX_PER_STEP * (GameData.userData.player.playerLevel / REWARDED_CHEST_LOOTBOX_LEVEL_STEP);
     }
 
     // ksh + OnRewardedButtonClicked gốc: cộng thưởng rồi +1 lượt trong ngày.

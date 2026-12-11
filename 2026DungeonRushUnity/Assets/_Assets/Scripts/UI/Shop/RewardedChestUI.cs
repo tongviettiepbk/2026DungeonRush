@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Rương có cánh bay ngang màn lobby (RewardedChestUI gốc, reverse il2cpp ksi..ksq):
-//  - Vào game 100s thì bay lần đầu; nhận / đóng popup / bay hết đường → 60s sau bay tiếp.
-//  - Chỉ bay khi đang chơi campaign (gốc chặn lúc Dungeon / Boss Rush...), không thì thử lại sau 15s; trần 800 lượt/ngày.
+//  - Vào game 100s thì bay lần đầu; nhận / đóng popup / bay hết đường → 60s sau bay tiếp (mua No Ads: 180s).
+//  - Chỉ bay khi đang chơi campaign (gốc chặn lúc Dungeon / Boss Rush...), không thì thử lại sau 15s; trần 10 lượt nhận/ngày (gốc 800).
 //  - Đường bay: Start → biên phải (3s) → biên trái (8s) → biên phải (8s) → End (3s), Linear; cánh vỗ ±20° (0.12s),
 //    rương nhún Y +30 (0.6s). Bấm rương → popup nhận Gem / hộp loot bằng quảng cáo.
 public class RewardedChestUI : MonoBehaviour
@@ -150,7 +150,9 @@ public class RewardedChestUI : MonoBehaviour
             particle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
         ChestParentRectTransform.gameObject.SetActive(false);
-        nextSpawnTime = ShopService.Now() + ShopService.REWARDED_CHEST_AFTER_DELAY;
+        // Người mua No Ads chờ lâu hơn (lệch gốc có chủ ý, xem ShopService.REWARDED_CHEST_AFTER_DELAY_NO_ADS).
+        int delay = GameData.userData.shop.isNoAdsBought ? ShopService.REWARDED_CHEST_AFTER_DELAY_NO_ADS : ShopService.REWARDED_CHEST_AFTER_DELAY;
+        nextSpawnTime = ShopService.Now() + delay;
     }
 
     private void KillTweens()
