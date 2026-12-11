@@ -78,8 +78,13 @@ public class UITabDungeon : MonoBehaviour
             return;
         }
 
+        OpenDungeon(element.Type);
+    }
+
+    public void OpenDungeon(DungeonType type)
+    {
         UIDungeonPopupStart popup = UIManager.Instance.LoadUI(UIKey.DungeonPopup) as UIDungeonPopupStart;
         if (popup != null)
-            popup.Show(element.Type, Refresh);
+            popup.Show(type, Refresh);
     }
 }

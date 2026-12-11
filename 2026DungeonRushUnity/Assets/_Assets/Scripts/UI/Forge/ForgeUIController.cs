@@ -326,14 +326,10 @@ public class ForgeUIController : MonoBehaviour
         }
     }
 
+    // Hết hộp → popup cách kiếm hộp (lệch gốc, user chốt 2026-12-11).
     private static void ShowNotEnough()
     {
-        UIManager.Instance.ShowNotice(
-            content: "Không đủ hộp loot.",
-            isLocalizeContent: false,
-            popupType: PopupNoticeType.Yes,
-            title: "LOOT",
-            labelYes: "OK");
+        UINoLootPopup.Show();
     }
 
     // ----- 1 lượt forge (hej + hek gốc) -----

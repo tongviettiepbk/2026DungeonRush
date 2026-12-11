@@ -131,3 +131,4 @@
 - [Cheat mở khoá + chọn màn](dungonrush-dev-cheat-unlock-level.md) — khoá level gom về FeatureUnlock.IsLevelReached; DevCheatPanel: công tắc mở hết + chọn màn/độ khó dungeon (2026-11-13)
 - [AppsFlyer ROI360](dungonrush-appsflyer-roi360.md) — bước 1–4 XONG 2026-11-19 (key + RTDN xanh); còn bước 5 mua thử License Tester trên máy thật
 - [Inter chen giữa 180s](dungonrush-interstitial-pacing.md) — tab dưới + Sell/Equip, từ level 6 (user chốt), No Ads tắt; LỆCH GỐC 2026-12-11, chưa thử máy thật
+- [Popup hết hộp loot](dungonrush-no-loot-popup.md) — UINoLootPopup: nguồn kiếm rương + Go, dòng video lên đầu khi còn lượt; builder NoLootPopupBuilder; dựng 2026-12-11 chưa test Play

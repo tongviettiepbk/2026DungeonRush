@@ -243,7 +243,7 @@ public class UILevelPopup : BaseUI
     }
 
     // Số rương nút video: 80 + 10 mỗi 10 level (level TRƯỚC khi lên).
-    private static int GetAdLootboxAmount()
+    public static int GetAdLootboxAmount()
     {
         return AD_LOOTBOX_BASE + ShopService.REWARDED_CHEST_LOOTBOX_PER_STEP
             * (GameData.userData.player.playerLevel / ShopService.REWARDED_CHEST_LOOTBOX_LEVEL_STEP);

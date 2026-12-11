@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Concept popup hết hộp loot (2026-12-11). Kit chung tools/concept/kit/kit.css, 1 px CSS = 2 đơn vị canvas.
+     Chụp: tools/concept/render_concept.sh tools/concept/no_loot/concept.html tools/concept/no_loot/concept.png 1460 1320 -->
+<base href="../../../2026DungeonRushUnity/Assets/_Assets/Art/">
+<link rel="stylesheet" href="../../../../tools/concept/kit/kit.css">
+<style>
+body{display:flex;flex-wrap:nowrap;gap:22px;width:1460px;align-items:flex-start}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cap{color:#cfcde0;font-size:16px;font-family:sans-serif;max-width:440px;text-align:center;line-height:1.4}
+.cap b{color:#fff}
+.scr{width:450px;background:#3e3d4d;border-radius:18px;padding:26px 0;display:flex;justify-content:center}
+.w816{width:408px}
+.top{display:flex;align-items:center;gap:12px;width:100%}
+.top .big{width:74px;height:74px;object-fit:contain}
+.top .t{display:flex;flex-direction:column;gap:2px}
+.top .t .brown{font-size:17px;line-height:1.25}
+.top .t .own{font-size:15px;color:#a68b67}
+.top .t .own b{color:#d9412f;font-weight:normal}
+.sub{align-self:flex-start;font-size:17px;margin:2px 0 -4px}
+/* 1 dòng nguồn: ô tan, icon | tên + mô tả | nút */
+.src{width:100%;height:66px;border-style:solid;border-width:6px;border-image:url(1_UIKit/Mastery/box_tan.png) 12 fill;display:flex;align-items:center;gap:10px;padding:0 4px 0 6px}
+.src .ic{width:44px;height:44px;object-fit:contain;flex:none}
+.src .tx{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.src .nm{font-size:18px}
+.src .ds{font-size:13px;color:#7a5c3c;line-height:1.2}
+.src .ds b{color:#2f8f1f;font-weight:normal}
+.src .b{height:46px;min-width:88px;width:88px;padding:0 6px;flex:none}
+.src .b .o{font-size:19px;white-space:nowrap}
+.src .b img{height:18px}
+.src.off .ic{filter:grayscale(1) opacity(.55)}
+.src.off .nm{opacity:.75}
+.src .auto{width:88px;flex:none;text-align:center;font-size:13px;color:#a68b67;line-height:1.15}
+.note{color:#ffd35a;font:13px sans-serif;max-width:430px;line-height:1.4}
+</style></head><body>
+
+<!-- A. Người mới: Lv 4 -->
+<div class="col"><div class="cap"><b>Người chơi Lv 4</b>: Store + Dragon's Hoard + Battle Pass bấm <b>Go</b> được. Boss Rush / Clan War chưa mở → nút <b>xám có khoá "Lv 15 / Lv 20"</b> (bấm báo "Unlock at Level N"). Nguồn tự động (lên level, offline) không có nút.</div>
+<div class="scr"><div class="pp w816">
+ <div class="hd"><span class="o">Out of Loot Boxes</span><div class="x"></div></div>
+ <div class="bd" style="gap:9px">
+  <div class="top"><img class="big" src="2_Icons/Currency/box_icon.png">
+   <div class="t"><span class="brown">You need Loot Boxes to loot new gear.</span><span class="own">Owned: <b>0</b></span></div></div>
+  <span class="brown sub">Get more Loot Boxes</span>
+  <div class="src"><img class="ic" src="1_UIKit/Common/store.png"><div class="tx"><span class="o3 nm">Store</span><span class="ds">Chests, Daily Deals &amp; packs</span></div>
+   <div class="b g"><span class="o">Go</span></div></div>
+  <div class="src"><img class="ic" src="1_UIKit/Common/dungeon.png"><div class="tx"><span class="o3 nm">Dragon's Hoard</span><span class="ds">Dungeon: <b>50+</b> boxes per run</span></div>
+   <div class="b g"><span class="o">Go</span></div></div>
+  <div class="src"><img class="ic" src="1_UIKit/Common/ticket.png"><div class="tx"><span class="o3 nm">Battle Pass</span><span class="ds">Milestone rewards</span></div>
+   <div class="b g"><span class="o">Go</span></div></div>
+  <div class="src"><img class="ic" src="2_Icons/Currency/exp-shard.png"><div class="tx"><span class="o3 nm">Level Up</span><span class="ds">Watch a video: <b>80+</b> boxes</span></div>
+   <span class="auto">On level up</span></div>
+  <div class="src"><img class="ic" src="1_UIKit/Common/clock.png"><div class="tx"><span class="o3 nm">Offline Rewards</span><span class="ds">Up to <b>10</b> boxes per hour away</span></div>
+   <span class="auto">While away</span></div>
+  <div class="src off"><img class="ic" src="1_UIKit/BossRush/icon_fist.png"><div class="tx"><span class="o3 nm">Boss Rush &amp; PvP</span><span class="ds">Event rewards</span></div>
+   <div class="b gr"><img src="1_UIKit/Common/Icon_WhiteIcon_Lock.png"><span class="o">Lv 15</span></div></div>
+  <div class="src off"><img class="ic" src="6_Features/Clan/clan_icon.png"><div class="tx"><span class="o3 nm">Clan War</span><span class="ds">Weekly war rewards</span></div>
+   <div class="b gr"><img src="1_UIKit/Common/Icon_WhiteIcon_Lock.png"><span class="o">Lv 20</span></div></div>
+ </div>
+</div></div></div>
+
+<!-- B. Lv 20: mở hết -->
+<div class="col"><div class="cap"><b>Người chơi Lv 20</b>: mọi nguồn đã mở → đều có <b>Go</b>. Thứ tự cố định (không nhảy dòng), chỉ đổi nút Go ↔ khoá.</div>
+<div class="scr"><div class="pp w816">
+ <div class="hd"><span class="o">Out of Loot Boxes</span><div class="x"></div></div>
+ <div class="bd" style="gap:9px">
+  <div class="top"><img class="big" src="2_Icons/Currency/box_icon.png">
+   <div class="t"><span class="brown">You need Loot Boxes to loot new gear.</span><span class="own">Owned: <b>0</b></span></div></div>
+  <span class="brown sub">Get more Loot Boxes</span>
+  <div class="src"><img class="ic" src="1_UIKit/Common/store.png"><div class="tx"><span class="o3 nm">Store</span><span class="ds">Chests, Daily Deals &amp; packs</span></div>
+   <div class="b g"><span class="o">Go</span></div></div>
+  <div class="src"><img class="ic" src="1_UIKit/Common/dungeon.png"><div class="tx"><span class="o3 nm">Dragon's Hoard</span><span class="ds">Dungeon: <b>50+</b> boxes per run</span></div>
+   <div class="b g"><span class="o">Go</span></div></div>
+  <div class="src"><img class="ic" src="1_UIKit/Common/ticket.png"><div class="tx"><span class="o3 nm">Battle Pass</span><span class="ds">Milestone rewards</span></div>
+   <div class="b g"><span class="o">Go</span></div></div>
+  <div class="src"><img class="ic" src="2_Icons/Currency/exp-shard.png"><div class="tx"><span class="o3 nm">Level Up</span><span class="ds">Watch a video: <b>100+</b> boxes</span></div>
+   <span class="auto">On level up</span></div>
+  <div class="src"><img class="ic" src="1_UIKit/Common/clock.png"><div class="tx"><span class="o3 nm">Offline Rewards</span><span class="ds">Up to <b>10</b> boxes per hour away</span></div>
+   <span class="auto">While away</span></div>
+  <div class="src"><img class="ic" src="1_UIKit/BossRush/icon_fist.png"><div class="tx"><span class="o3 nm">Boss Rush &amp; PvP</span><span class="ds">Event rewards</span></div>
+   <div class="b g"><span class="o">Go</span></div></div>
+  <div class="src"><img class="ic" src="6_Features/Clan/clan_icon.png"><div class="tx"><span class="o3 nm">Clan War</span><span class="ds">Weekly war rewards</span></div>
+   <div class="b g"><span class="o">Go</span></div></div>
+ </div>
+</div></div></div>
+
+<!-- C. Ghi chú hành vi nút Go -->
+<div class="col"><div class="cap"><b>Bấm Go</b>: đóng popup rồi nhảy tới chỗ kiếm</div>
+<div class="scr" style="flex-direction:column;align-items:flex-start;gap:10px;padding:24px 18px;width:440px">
+ <span class="note">• <b style="color:#fff">Store</b> → mở tab Store (cuộn tới mục rương)</span>
+ <span class="note">• <b style="color:#fff">Dragon's Hoard</b> → mở tab Dungeon, bật luôn popup Dragon's Hoard</span>
+ <span class="note">• <b style="color:#fff">Battle Pass</b> → mở popup Battle Pass</span>
+ <span class="note">• <b style="color:#fff">Boss Rush &amp; PvP</b> → mở tab Events</span>
+ <span class="note">• <b style="color:#fff">Clan War</b> → mở tab Clan</span>
+ <span class="note">• Chưa mở: nút xám + khoá "Lv N", bấm báo "Unlock at Level N" (giống tab dưới)</span>
+ <span class="note">• Level Up / Offline: tự nhận, chỉ ghi chú, không nút</span>
+ <span class="note">• Số trong mô tả lấy từ công thức thật: Dragon's Hoard 50+ (tăng theo cấp dungeon), Level Up 80 + 10 mỗi 10 level, offline 10/giờ</span>
+ <span class="note">• Popup bật ở cả nút Loot lẫn Auto khi hết hộp (thay thông báo xám "Không đủ hộp loot")</span>
+ <span class="note">• X ở header, chạm nền tối cũng đóng</span>
+</div></div>
+
+</body></html>

@@ -247,7 +247,7 @@ public class UIMainLobby : BaseUI
         RefreshTabTutorials();
     }
 
-    private static int GetTabUnlockLevel(TypeMenuLobby type)
+    public static int GetTabUnlockLevel(TypeMenuLobby type)
     {
         int index = (int)type;
         return index < TAB_UNLOCK_LEVELS.Length ? TAB_UNLOCK_LEVELS[index] : 0;
@@ -319,6 +319,16 @@ public class UIMainLobby : BaseUI
     public void OpenTab(TypeMenuLobby type)
     {
         SetActiveTab((int)type);
+    }
+
+    // Mở tab Dungeon rồi bật luôn popup của 1 dungeon (nút Go ở UINoLootPopup).
+    public void OpenDungeon(DungeonType type)
+    {
+        OpenTab(TypeMenuLobby.Dungeon);
+        int index = (int)TypeMenuLobby.Dungeon;
+        UITabDungeon tab = index < listObjTab.Count && listObjTab[index] != null
+            ? listObjTab[index].GetComponentInChildren<UITabDungeon>(true) : null;
+        if (tab != null) tab.OpenDungeon(type);
     }
 
     public void CloseAllTabs()

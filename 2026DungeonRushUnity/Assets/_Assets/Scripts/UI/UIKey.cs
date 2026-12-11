@@ -67,6 +67,7 @@ public class UIKey
     public const string OfferPopup = "UIOfferPopup";
     public const string StarterPackPopup = "UIStarterPackPopup";
     public const string MissingGemsPopup = "UIMissingGemsPopup";
+    public const string NoLootPopup = "UINoLootPopup";
     public const string SevenDayPopup = "UISevenDayPopup";
     public const string BattlePassPopup = "UIBattlePassPopup";
     public const string RateUsPopup = "UIRateUsPopup";
