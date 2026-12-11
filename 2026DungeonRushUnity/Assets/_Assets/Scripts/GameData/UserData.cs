@@ -147,7 +147,7 @@ public class UserData
 
         if (isNewUser)
         {
-            // Quà người mới: 100 hộp (gốc 240, đã hạ — xem ForgeService.STARTING_LOOT_BOX_COUNT).
+            // Quà người mới: 150 hộp (gốc 240, đã hạ — xem ForgeService.STARTING_LOOT_BOX_COUNT).
             items.Receive(ItemType.LOOT_TICKET, ForgeService.STARTING_LOOT_BOX_COUNT);
             RefreshNewDay();
             Save(true);

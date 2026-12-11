@@ -601,7 +601,7 @@ public static class ShopService
             : GetLevelLootboxAmount();
     }
 
-    // Số hòm theo level người chơi: 30 + 10 mỗi 10 level. Dùng chung cho rương bay + nút video popup lên level.
+    // Số hòm theo level người chơi: 30 + 10 mỗi 10 level (rương bay). Nút video popup lên level dùng nền 80 riêng (UILevelPopup).
     public static int GetLevelLootboxAmount()
     {
         return REWARDED_CHEST_LOOTBOX_BASE + REWARDED_CHEST_LOOTBOX_PER_STEP * (GameData.userData.player.playerLevel / REWARDED_CHEST_LOOTBOX_LEVEL_STEP);

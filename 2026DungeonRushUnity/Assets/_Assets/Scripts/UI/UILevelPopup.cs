@@ -14,15 +14,17 @@ using UnityEngine.UI;
 //  - Tay chỉ nút Complete (kmn gốc) khi chưa lên level lần nào (FTUE step 2); bấm Complete là xong step.
 //  - LỆCH GỐC có chủ ý (user chốt 2026-12-11, concept tools/concept/levelup_ad phương án B): nút video xanh to
 //    (icon video | hòm + gem ×2, dấu x2 ở góc, nhún nhẹ) nằm trên, Complete xám nằm dưới → gem ×2 + hòm loot
-//    theo công thức rương bay (ShopService.GetLevelLootboxAmount). Hiện từ level AD_MIN_LEVEL và sau FTUE LevelUp;
-//    panel cao thêm AdPanelExtraHeight lúc có nút video. Mua No Ads: bỏ icon video, bấm nhận luôn;
+//    = AD_LOOTBOX_BASE (80) + 10 mỗi 10 level (bước tăng như rương bay). Hiện từ level AD_MIN_LEVEL (2) và sau FTUE LevelUp;
+//    panel cao thêm AdPanelExtraHeight lúc có nút video. Không có nút video (level < 2 / chưa xong FTUE) thì Complete
+//    xanh, to, nằm trong panel ở chỗ cũ (CompleteSoloPosition/Size). Mua No Ads: bỏ icon video, bấm nhận luôn;
 //    video lỗi/bỏ thì giữ popup để bấm lại.
 // Prefab Resources/Prefabs/UI/UILevelPopup do LevelPopupPrefabBuilder dựng từ LevelPopup.prefab rip.
 public class UILevelPopup : BaseUI
 {
     private const string AD_PLACEMENT = "level_up_x2";
     private const int AD_GEM_MULTIPLIER = 2;
-    private const int AD_MIN_LEVEL = 5;
+    private const int AD_MIN_LEVEL = 2;          // user chốt 2026-12-11: popup lên level 3 đã có nút video
+    private const int AD_LOOTBOX_BASE = 80;      // user chốt 2026-12-11: rương khởi điểm nút video (rương bay lobby vẫn 30)
 
     public TMP_Text LevelText;
     public Button CompleteButton;
@@ -58,9 +60,13 @@ public class UILevelPopup : BaseUI
     public float AdBounceScale = 1.06f;
     public float AdBounceHalfDuration = 0.45f;
 
-    // Nút đổi sprite (concept batch1): Complete = xanh lá, MAXED = xám.
+    // Nút đổi sprite (concept batch1): Complete = xanh lá, MAXED = xám. Có nút video thì Complete xám (DisabledButtonSprite).
     public Sprite CompleteButtonSprite;
     public Sprite MaxedButtonSprite;
+    // Complete đứng một mình (không có nút video): to + nằm trong panel như trước khi thêm nút video.
+    // Vị trí/kích thước lúc có nút video lấy từ prefab (Awake).
+    public Vector2 CompleteSoloPosition = new Vector2(0f, -1231f);
+    public Vector2 CompleteSoloSize = new Vector2(440f, 150f);
     // Ô % level sau cao hơn level hiện tại → chữ xanh.
     public Color RateUpColor = new Color32(157, 255, 122, 255);   // #9DFF7A
     public float RowScaleDuration = 0.2f;
@@ -74,6 +80,9 @@ public class UILevelPopup : BaseUI
     private bool isCloseOnClickDark = true;
     private bool isWaitingAd;
     private float panelBaseHeight;
+    private RectTransform completeRect;
+    private Vector2 completeWithAdPosition;
+    private Vector2 completeWithAdSize;
     private Tween adBounceTween;
     private Sequence levelUpSequence;
 
@@ -83,6 +92,9 @@ public class UILevelPopup : BaseUI
         CompleteButton.onClick.AddListener(OnCompleteClicked);
         if (AdClaimButton != null) AdClaimButton.onClick.AddListener(OnAdClaimClicked);
         if (PanelRect != null) panelBaseHeight = PanelRect.sizeDelta.y;
+        completeRect = CompleteButton.GetComponent<RectTransform>();
+        completeWithAdPosition = completeRect.anchoredPosition;
+        completeWithAdSize = completeRect.sizeDelta;
         if (CloseButton != null) CloseButton.onClick.AddListener(OnCloseClicked);
         if (DarkButton != null) DarkButton.onClick.AddListener(OnDarkClicked);
     }
@@ -165,7 +177,8 @@ public class UILevelPopup : BaseUI
         if (isReady)
         {
             CompleteButtonText.text = Loc.L("Popup.Level.Complete");
-            CompleteButtonImage.sprite = CompleteButtonSprite;
+            CompleteButtonImage.sprite = AdClaimRoot != null && AdClaimRoot.gameObject.activeSelf
+                ? DisabledButtonSprite : CompleteButtonSprite;
             CompleteButton.interactable = !isAnimating && !isWaitingAd;
             RefreshAdClaim();
             return;
@@ -229,10 +242,19 @@ public class UILevelPopup : BaseUI
         return GameData.userData.player.playerLevel >= AD_MIN_LEVEL && TutorialService.IsCompleted(FtueStep.LevelUp);
     }
 
-    // Ẩn/hiện nút video + nới panel cao thêm cho hàng nút video.
+    // Số rương nút video: 80 + 10 mỗi 10 level (level TRƯỚC khi lên).
+    private static int GetAdLootboxAmount()
+    {
+        return AD_LOOTBOX_BASE + ShopService.REWARDED_CHEST_LOOTBOX_PER_STEP
+            * (GameData.userData.player.playerLevel / ShopService.REWARDED_CHEST_LOOTBOX_LEVEL_STEP);
+    }
+
+    // Ẩn/hiện nút video + nới panel cao thêm cho hàng nút video; Complete chuyển giữa chỗ đứng một mình / dưới nút video.
     private void SetAdClaimVisible(bool visible)
     {
         if (AdClaimRoot != null) AdClaimRoot.gameObject.SetActive(visible);
+        completeRect.anchoredPosition = visible ? completeWithAdPosition : CompleteSoloPosition;
+        completeRect.sizeDelta = visible ? completeWithAdSize : CompleteSoloSize;
         if (PanelRect != null)
             PanelRect.sizeDelta = new Vector2(PanelRect.sizeDelta.x, panelBaseHeight + (visible ? AdPanelExtraHeight : 0f));
         if (!visible) StopAdBounce();
@@ -250,7 +272,7 @@ public class UILevelPopup : BaseUI
         AdLoadingText.text = Loc.L("Common.Loading");
         foreach (GameObject icon in AdIconObjects)
             if (icon != null) icon.SetActive(!isNoAds);
-        AdLootboxText.text = ShopService.GetLevelLootboxAmount().ToString();
+        AdLootboxText.text = GetAdLootboxAmount().ToString();
         AdGemText.text = (GameData.staticData.experience.GetLevelUpGemReward(GameData.userData.player.playerLevel + 1) * AD_GEM_MULTIPLIER).ToString();
         if (AdBadgeImage != null) AdBadgeImage.color = isWaitingAd ? new Color(0.6f, 0.6f, 0.6f, 1f) : Color.white;
         if (isWaitingAd) StopAdBounce();
@@ -329,7 +351,7 @@ public class UILevelPopup : BaseUI
             using (Analytics.Scope(AD_PLACEMENT))
             {
                 GameData.userData.items.Receive(ItemType.GEM, gem);
-                GameData.userData.items.Receive(ItemType.LOOT_TICKET, ShopService.GetLevelLootboxAmount());
+                GameData.userData.items.Receive(ItemType.LOOT_TICKET, GetAdLootboxAmount());
             }
         }
         else
