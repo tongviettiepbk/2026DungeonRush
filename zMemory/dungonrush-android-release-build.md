@@ -8,7 +8,7 @@ metadata:
   modified: 2026-11-10T17:07:21.897Z
 ---
 
-2026-11-11: build lần đầu bản lên store đạt (APK + AAB ~150 MB mỗi file, arm64 + armv7, targetSdk 36, versionName 1 / versionCode 1, ký keystore `duckDungeon.keystore` alias `duck`, chủ O=TNT, SHA-1 d50baa3b…). Mỗi lần build ~10 phút cho cả 2 file. 2026-12-11: bản 2 (versionName 2 / versionCode 2, commit 8d2e3def, có inter chen giữa) build batch đạt, APK+AAB ~150 MB, ~7 phút mỗi file.
+2026-11-11: build lần đầu bản lên store đạt (APK + AAB ~150 MB mỗi file, arm64 + armv7, targetSdk 36, versionName 1 / versionCode 1, ký keystore `duckDungeon.keystore` alias `duck`, chủ O=TNT, SHA-1 d50baa3b…). Mỗi lần build ~10 phút cho cả 2 file. 2026-12-11: bản 2 (versionName 2 / versionCode 2, commit 8d2e3def, có inter chen giữa) build batch đạt, APK+AAB ~150 MB, ~7 phút mỗi file. 2026-12-11: bản 3 (versionName 3 / versionCode 3, sau commit 47bf15f0: popup lên level Complete xanh + video từ lv2, popup hết hộp loot) build batch đạt, ký đúng SHA-1 d50baa3b, ~3 phút mỗi file.
 
 Lệnh (Unity phải ĐÓNG project này, chạy ở thư mục 2026DungeonRushUnity):
 `DR_KEYSTORE_PASS=<pass> DR_KEYALIAS_PASS=<pass> /Volumes/Work/installed/6000.3.9f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath . -buildTarget Android -executeMethod AndroidBuilder.BuildRelease -logFile <log>`
