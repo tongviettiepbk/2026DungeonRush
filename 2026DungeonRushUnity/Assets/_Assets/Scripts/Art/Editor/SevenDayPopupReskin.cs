@@ -291,14 +291,18 @@ public static class SevenDayPopupReskin
         popup.txtClaim.fontSize = 68f;
     }
 
-    // Bấm đâu cũng đóng (rơi xuống nền) trừ nút Claim và nút X.
+    // Chỉ bấm ra ngoài khung (rơi xuống nền) hoặc nút X mới đóng: nền khung + thanh tiêu đề nhận raycast,
+    // UIClickBlocker ở panel chặn click nổi lên nút nền.
     private static void SetRaycasts(RectTransform panel, UISevenDayPopup popup)
     {
         foreach (Graphic graphic in panel.GetComponentsInChildren<Graphic>(true))
         {
             Transform t = graphic.transform;
-            graphic.raycastTarget = t == popup.btClaim.transform || t == popup.btClose.transform;
+            graphic.raycastTarget = t == popup.btClaim.transform || t == popup.btClose.transform
+                || t.name == "Background" && t.parent == panel || t.name == "Header" && t.parent == panel;
         }
+
+        if (panel.GetComponent<UIClickBlocker>() == null) panel.gameObject.AddComponent<UIClickBlocker>();
     }
     #endregion
 
