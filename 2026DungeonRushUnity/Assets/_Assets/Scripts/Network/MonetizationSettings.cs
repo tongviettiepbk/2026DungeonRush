@@ -9,7 +9,7 @@ public static class MonetizationSettings
     public const string MAX_INTERSTITIAL_AD_UNIT = "";
 #else
     public const string MAX_REWARDED_AD_UNIT = "06cc2dcafbeac708";
-    // Chưa dùng: game chưa có chỗ nào gọi interstitial.
+    // Chỉ dùng làm dự phòng khi rewarded chưa nạp xong (MaxAdController).
     public const string MAX_INTERSTITIAL_AD_UNIT = "a48993637a2eb643";
 #endif
 

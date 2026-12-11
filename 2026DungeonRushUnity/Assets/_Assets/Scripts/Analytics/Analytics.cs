@@ -450,10 +450,11 @@ public static class Analytics
         Log("ad_rw_request", ("placement", placement), ("ready", ready));
     }
 
-    // result: finished / skipped / failed / skipped_noads.
-    public static void LogAdResult(string placement, string result)
+    // result: finished / skipped / failed / skipped_noads. format: rewarded, hoặc interstitial khi rewarded chưa sẵn
+    // mà chiếu interstitial dự phòng (vẫn tính là xem xong rewarded).
+    public static void LogAdResult(string placement, string result, string format = "rewarded")
     {
-        Log("ad_rw_result", ("placement", placement), ("result", result));
+        Log("ad_rw_result", ("placement", placement), ("result", result), ("format", format));
 
         if (result == "finished")
         {

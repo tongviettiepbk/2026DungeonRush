@@ -14,7 +14,7 @@ iap_click,"product_id · price_usd · popup",PurchaseController.Purchase + IapCo
 iap_fail,"product_id · reason(usercancelled/not_available/verify_failed/…) · popup",IapController,mất đơn ở cửa hàng hay xác minh
 iap_success,"product_id · transaction_id · price_local · currency_local · price_usd · popup · nth_purchase · iap_usd_total",PurchaseController.OnPurchased,bán được ở cửa nào; không mang value để không cộng trùng in_app_purchase
 ad_rw_request,"placement · ready",MaxAdController.ShowRewardedVideoAd,muốn xem mà quảng cáo chưa sẵn
-ad_rw_result,"placement · result(finished/skipped/failed/skipped_noads)",MaxAdController + 3 chỗ gọi tự xử lý No Ads,quảng cáo đặt ở đâu được xem
+ad_rw_result,"placement · result(finished/skipped/failed/skipped_noads) · format(rewarded/interstitial)",MaxAdController + 3 chỗ gọi tự xử lý No Ads,quảng cáo đặt ở đâu được xem; format=interstitial là rewarded chưa sẵn nên chiếu interstitial dự phòng, vẫn tính xem xong
 rewarded_chest_spawn,type,RewardedChestUI,rương bay hiện bao nhiêu lần: mẫu số của tỉ lệ nhận
 ad_impression / ad_revenue_sdk,"ad_platform · ad_source · ad_unit_name · ad_format · currency · value",FirebaseServices.LogAdRevenue,doanh thu quảng cáo; BigQuery đọc ad_revenue_sdk
 ads_reward_load_fail / ads_reward_show_success / ads_reward_show_fail / ads_reward_complete,,MaxAdController,phễu SDK rewarded; load_fail chỉ lần hỏng đầu mỗi chuỗi

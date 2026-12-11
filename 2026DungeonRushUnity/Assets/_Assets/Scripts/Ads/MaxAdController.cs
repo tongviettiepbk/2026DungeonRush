@@ -2,15 +2,18 @@ using System;
 using UnityEngine;
 using UnityEngine.Events;
 
-// Lớp SDK của MediationAds: quảng cáo có thưởng qua AppLovin MAX. Mọi chỗ gọi trong game chỉ dùng rewarded nên
-// interstitial/banner chưa làm. Editor + bản Dev (DevBuild) không gọi SDK: giữ nguyên hành vi base (trả Finished ngay) để test.
+// Lớp SDK của MediationAds: quảng cáo có thưởng qua AppLovin MAX. Mọi chỗ gọi trong game chỉ dùng rewarded; interstitial
+// chỉ làm dự phòng: rewarded chưa nạp xong mà interstitial có sẵn thì chiếu interstitial, xem xong vẫn tính như rewarded
+// thành công (user chốt 2026-12-11, vì 412/440 lần bấm x2 thưởng offline báo chưa có quảng cáo). Banner chưa làm. Editor + bản Dev (DevBuild) không gọi SDK: giữ nguyên hành vi base (trả Finished ngay) để test.
 public class MaxAdController : MediationAds
 {
     private const string MSG_AD_NOT_READY = "Ad is not ready. Please try again later.";
 
     private static string AdUnit => MonetizationSettings.MAX_REWARDED_AD_UNIT;
+    private static string InterAdUnit => MonetizationSettings.MAX_INTERSTITIAL_AD_UNIT;
 
     private int retryAttempt;
+    private int interRetryAttempt;
 
     private void Awake()
     {
@@ -45,7 +48,20 @@ public class MaxAdController : MediationAds
         MaxSdkCallbacks.Rewarded.OnAdReceivedRewardEvent += OnAdReceivedReward;
         MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent += OnAdRevenuePaid;
 
-        MaxSdkCallbacks.OnSdkInitializedEvent += _ => LoadAd();
+        if (string.IsNullOrEmpty(InterAdUnit) == false)
+        {
+            MaxSdkCallbacks.Interstitial.OnAdLoadedEvent += OnInterLoaded;
+            MaxSdkCallbacks.Interstitial.OnAdLoadFailedEvent += OnInterLoadFailed;
+            MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent += OnInterDisplayFailed;
+            MaxSdkCallbacks.Interstitial.OnAdHiddenEvent += OnInterHidden;
+            MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent += OnAdRevenuePaid;
+        }
+
+        MaxSdkCallbacks.OnSdkInitializedEvent += _ =>
+        {
+            LoadAd();
+            LoadInter();
+        };
         MaxSdk.InitializeSdk();
     }
 
@@ -60,9 +76,10 @@ public class MaxAdController : MediationAds
         }
 
         // Ghi kết quả trước khi trao thưởng: chỗ gọi thường Save ngay trong callback, bộ đếm rewarded phải kịp vào save.
+        string format = "rewarded";
         UnityAction<ShowResultADS> tracked = result =>
         {
-            Analytics.LogAdResult(placement, result.ToString().ToLowerInvariant());
+            Analytics.LogAdResult(placement, result.ToString().ToLowerInvariant(), format);
             callback?.Invoke(result);
         };
 
@@ -79,6 +96,18 @@ public class MaxAdController : MediationAds
 
         if (isReady == false)
         {
+            // Dự phòng: interstitial có sẵn thì chiếu thay, xem xong (đóng quảng cáo) là trao thưởng.
+            if (string.IsNullOrEmpty(InterAdUnit) == false && MaxSdk.IsInterstitialReady(InterAdUnit))
+            {
+                format = "interstitial";
+                isRewarded = false;
+                rewardAdCallback = tracked;
+                IsFullscreenShowing = true;
+                AudioListener.pause = true;
+                MaxSdk.ShowInterstitial(InterAdUnit, placement);
+                return;
+            }
+
             // Trả Failed để chỗ gọi không phát thưởng; lượt sau có thể đã nạp xong.
             UIManager.Instance.ShowToastMessage(MSG_AD_NOT_READY, isLocalize: false);
             tracked(ShowResultADS.Failed);
@@ -96,6 +125,41 @@ public class MaxAdController : MediationAds
     private void LoadAd()
     {
         MaxSdk.LoadRewardedAd(AdUnit);
+    }
+
+    private void LoadInter()
+    {
+        if (string.IsNullOrEmpty(InterAdUnit) == false)
+        {
+            MaxSdk.LoadInterstitial(InterAdUnit);
+        }
+    }
+
+    private void OnInterLoaded(string adUnitId, MaxSdkBase.AdInfo adInfo)
+    {
+        interRetryAttempt = 0;
+    }
+
+    private void OnInterLoadFailed(string adUnitId, MaxSdkBase.ErrorInfo errorInfo)
+    {
+        interRetryAttempt++;
+        DebugCustom.LogError("[MAX] Interstitial load failed: " + errorInfo.Code + " " + errorInfo.Message);
+        Invoke(nameof(LoadInter), (float)Math.Pow(2, Math.Min(6, interRetryAttempt)));
+    }
+
+    private void OnInterDisplayFailed(string adUnitId, MaxSdkBase.ErrorInfo errorInfo, MaxSdkBase.AdInfo adInfo)
+    {
+        DebugCustom.LogError("[MAX] Interstitial display failed: " + errorInfo.Code + " " + errorInfo.Message);
+        UIManager.Instance.ShowToastMessage(MSG_AD_NOT_READY, isLocalize: false);
+        LoadInter();
+        FinishFullscreen(ShowResultADS.Failed);
+    }
+
+    // Interstitial không có sự kiện nhận thưởng: đóng quảng cáo là tính xem xong.
+    private void OnInterHidden(string adUnitId, MaxSdkBase.AdInfo adInfo)
+    {
+        LoadInter();
+        FinishFullscreen(ShowResultADS.Finished);
     }
 
     private void OnAdLoaded(string adUnitId, MaxSdkBase.AdInfo adInfo)
@@ -155,9 +219,14 @@ public class MaxAdController : MediationAds
 
     private void FinishAd(ShowResultADS result)
     {
+        LoadAd();
+        FinishFullscreen(result);
+    }
+
+    private void FinishFullscreen(ShowResultADS result)
+    {
         AudioListener.pause = false;
         IsFullscreenShowing = false;
-        LoadAd();
 
         UnityAction<ShowResultADS> callback = rewardAdCallback;
         rewardAdCallback = null;
